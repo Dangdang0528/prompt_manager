@@ -1,0 +1,27 @@
+{
+  "name": "提示词管理器",
+  "appid": "__UNI__PROMPT_MANAGER",
+  "description": "跨平台AI提示词管理软件",
+  "versionName": "1.0.0",
+  "versionCode": "100",
+  "transformPx": false,
+  "h5": {
+    "title": "提示词管理器",
+    "router": {
+      "mode": "hash",
+      "base": "./"
+    },
+    "optimization": {
+      "treeShaking": {
+        "enable": true
+      }
+    }
+  },
+  "mp-weixin": {
+    "appid": "",
+    "setting": {
+      "urlCheck": false
+    },
+    "usingComponents": true
+  }
+}

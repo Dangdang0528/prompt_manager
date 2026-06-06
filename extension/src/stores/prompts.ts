@@ -1,0 +1,221 @@
+import { defineStore } from 'pinia'
+import { ref, computed } from 'vue'
+import type { Prompt } from '@/types'
+import { apiClient } from '@/api'
+import { getPrompts as getStoredPrompts, savePrompts } from '@/utils/storage'
+import { useSettingsStore } from './settings'
+
+export const usePromptsStore = defineStore('prompts', () => {
+  const prompts = ref<Prompt[]>([])
+  const isLoading = ref(false)
+  const searchQuery = ref('')
+  const selectedCategoryId = ref<string | null>(null)
+  const showFavoritesOnly = ref(false)
+  const settingsStore = useSettingsStore()
+
+  const filteredPrompts = computed(() => {
+    let result = [...prompts.value]
+
+    if (showFavoritesOnly.value) {
+      result = result.filter(p => Boolean(p.is_favorite))
+    }
+
+    if (selectedCategoryId.value) {
+      result = result.filter(p => p.category_id === selectedCategoryId.value)
+    }
+
+    if (searchQuery.value.trim()) {
+      const query = searchQuery.value.toLowerCase()
+      result = result.filter(p =>
+        p.title.toLowerCase().includes(query) ||
+        p.content.toLowerCase().includes(query) ||
+        p.tags.some(tag => tag.toLowerCase().includes(query))
+      )
+    }
+
+    return result.sort((a, b) => {
+      const timeA = typeof a.created_at === 'string' ? new Date(a.created_at).getTime() : a.created_at
+      const timeB = typeof b.created_at === 'string' ? new Date(b.created_at).getTime() : b.created_at
+      return timeB - timeA
+    })
+  })
+
+  async function loadPrompts() {
+    isLoading.value = true
+    try {
+      if (settingsStore.settings.localMode) {
+        // 本地模式：只从本地存储加载
+        prompts.value = await getStoredPrompts()
+      } else {
+        // 正常模式：优先从服务器加载
+        const data = await apiClient.getPrompts()
+        prompts.value = data
+        await savePrompts(data)
+      }
+    } catch (error) {
+      // 出错时回退到本地存储
+      prompts.value = await getStoredPrompts()
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  async function addPrompt(data: { 
+    title: string
+    content: string
+    category_id: string
+    tags?: string[]
+    rating?: number
+    rating_reason?: string
+  }) {
+    try {
+      let newPrompt: Prompt
+      if (settingsStore.settings.localMode) {
+        // 本地模式：直接添加到本地
+        newPrompt = {
+          id: Date.now().toString(),
+          title: data.title,
+          content: data.content,
+          category_id: data.category_id,
+          tags: data.tags || [],
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          is_favorite: false,
+          // 保存评分数据
+          rating: data.rating,
+          rating_reason: data.rating_reason
+        }
+        prompts.value.unshift(newPrompt)
+        await savePrompts(prompts.value)
+        console.log('[PromptsStore] 本地模式添加提示词成功，评分:', data.rating)
+        return { id: newPrompt.id }
+      } else {
+        // 正常模式：调用API
+        const result = await apiClient.createPrompt(data)
+        const promptFromApi = await apiClient.getPromptById(result.id)
+        if (promptFromApi) {
+          newPrompt = promptFromApi
+          prompts.value.unshift(newPrompt)
+          await savePrompts(prompts.value)
+        }
+        console.log('[PromptsStore] 服务器模式添加提示词成功，评分:', data.rating)
+        return result
+      }
+    } catch (error) {
+      throw error
+    }
+  }
+
+  async function updatePrompt(id: string, data: {
+    title?: string
+    content?: string
+    category_id?: string
+    tags?: string[]
+    rating?: number
+    rating_reason?: string
+  }) {
+    try {
+      const index = prompts.value.findIndex(p => p.id === id)
+      if (index === -1) throw new Error('Prompt not found')
+
+      let updatedPrompt: Prompt
+      if (settingsStore.settings.localMode) {
+        // 本地模式：直接更新本地
+        updatedPrompt = {
+          ...prompts.value[index],
+          ...data,
+          updated_at: Date.now()
+        }
+        prompts.value[index] = updatedPrompt
+        await savePrompts(prompts.value)
+        console.log('[PromptsStore] 本地模式更新提示词成功，评分:', data.rating)
+      } else {
+        // 正常模式：调用API
+        updatedPrompt = await apiClient.updatePrompt(id, data)
+        prompts.value[index] = { ...prompts.value[index], ...updatedPrompt }
+        await savePrompts(prompts.value)
+        console.log('[PromptsStore] 服务器模式更新提示词成功，评分:', data.rating)
+      }
+      return updatedPrompt
+    } catch (error) {
+      throw error
+    }
+  }
+
+  async function deletePrompt(id: string) {
+    try {
+      if (!settingsStore.settings.localMode) {
+        // 正常模式：调用API
+        await apiClient.deletePrompt(id)
+      }
+      // 无论哪种模式，都要更新本地存储
+      prompts.value = prompts.value.filter(p => p.id !== id)
+      await savePrompts(prompts.value)
+    } catch (error) {
+      throw error
+    }
+  }
+
+  async function toggleFavorite(id: string) {
+    try {
+      const index = prompts.value.findIndex(p => p.id === id)
+      if (index === -1) throw new Error('Prompt not found')
+
+      let updatedPrompt: Prompt
+      if (settingsStore.settings.localMode) {
+        // 本地模式：直接切换本地状态
+        updatedPrompt = {
+          ...prompts.value[index],
+          is_favorite: !prompts.value[index].is_favorite,
+          updated_at: Date.now()
+        }
+        prompts.value[index] = updatedPrompt
+        await savePrompts(prompts.value)
+      } else {
+        // 正常模式：调用API
+        updatedPrompt = await apiClient.toggleFavorite(id)
+        prompts.value[index].is_favorite = updatedPrompt.is_favorite
+        await savePrompts(prompts.value)
+      }
+      return updatedPrompt
+    } catch (error) {
+      throw error
+    }
+  }
+
+  function setSearchQuery(query: string) {
+    searchQuery.value = query
+  }
+
+  function setSelectedCategory(categoryId: string | null) {
+    selectedCategoryId.value = categoryId
+  }
+
+  function setShowFavoritesOnly(show: boolean) {
+    showFavoritesOnly.value = show
+  }
+
+  function resetFilters() {
+    searchQuery.value = ''
+    selectedCategoryId.value = null
+    showFavoritesOnly.value = false
+  }
+
+  return {
+    prompts,
+    isLoading,
+    searchQuery,
+    selectedCategoryId,
+    showFavoritesOnly,
+    filteredPrompts,
+    loadPrompts,
+    addPrompt,
+    updatePrompt,
+    deletePrompt,
+    toggleFavorite,
+    setSearchQuery,
+    setSelectedCategory,
+    setShowFavoritesOnly,
+    resetFilters
+  }
+})

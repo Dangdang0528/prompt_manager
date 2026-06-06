@@ -1,0 +1,55 @@
+$seed-bg: #F4F7F5;
+$seed-fg: #1A1E1C;
+$seed-surface: #FFFFFF;
+$seed-muted: #6B7A72;
+$seed-border: #E3EBE6;
+$seed-on-primary: #FFFFFF;
+$seed-like: #FF6B8A;
+$seed-primary: #5DC994;
+$seed-accent: #5DC994;
+$seed-radius: 16px;
+
+$seed-primary-soft: rgba(93, 201, 148, 0.15);
+$seed-primary-muted: rgba(93, 201, 148, 0.4);
+$seed-primary-glow: rgba(93, 201, 148, 0.35);
+$seed-fg-soft: rgba(26, 30, 28, 0.05);
+$seed-surface-glass: rgba(255, 255, 255, 0.9);
+
+$cat-writing: #5DC994;
+$cat-code: #7B9CF4;
+$cat-translate: #FF9A7B;
+$cat-image: #F4C94A;
+$cat-analysis: #C9A0F5;
+$cat-chat: #6EC6D8;
+
+$shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.05);
+$shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.06);
+$shadow-md: 0 4px 16px -4px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
+$shadow-card: 0 2px 12px -2px rgba(0, 0, 0, 0.07), 0 1px 3px -1px rgba(0, 0, 0, 0.04);
+$shadow-fab: 0 8px 24px -4px rgba(93, 201, 148, 0.35), 0 2px 8px -2px rgba(0, 0, 0, 0.14);
+
+$font-display: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+$font-body: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+$font-mono: 'SF Mono', ui-monospace, Menlo, monospace;
+
+$fs-h1: 24px;
+$fs-h2: 18px;
+$fs-h3: 15px;
+$fs-body: 14px;
+$fs-meta: 12px;
+
+$radius-card: $seed-radius;
+$radius-pill: 999px;
+
+$dark-bg: #111714;
+$dark-fg: #E8F0EB;
+$dark-surface: #1B2420;
+$dark-muted: #829A88;
+$dark-border: rgba(255, 255, 255, 0.09);
+
+$lavender-bg: #F5F3FF;
+$lavender-fg: #1E1A2E;
+$lavender-surface: #FFFFFF;
+$lavender-muted: #7A7299;
+$lavender-border: #E3DFF5;
+$lavender-primary: #9B7AF0;

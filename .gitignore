@@ -1,0 +1,43 @@
+# Node modules
+node_modules/
+
+# Build outputs
+dist/
+build/
+unpackage/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-*
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.log
+*.tmp
+*.crx
+*.pem
+
+# Browser extension
+extension/dist.crx
+extension/dist.pem
+
+# Uniapp
+uniapp/dist/
+uniapp/unpackage/
+uniapp/node_modules/
+
+# Backend
+backend/.env
+backend/.htaccess

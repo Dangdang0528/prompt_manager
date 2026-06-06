@@ -1,0 +1,1047 @@
+<!doctype html>
+<!--
+  提示词管理 App — 首页（高保真）
+  Mobile-app skill · Archetype A (Feed/List) · Macaron color palette
+  390 × 844 iPhone 15 Pro frame
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="canvas:width"  content="390" />
+  <meta name="canvas:height" content="844" />
+  <title>提示词库 · 首页</title>
+  <style>
+    /* ─── Seed tokens (theme-switchable) ──────────────────────────── */
+    :root {
+      /* Surface & text */
+      --seed-bg:          #F4F7F5;
+      --seed-fg:          #1A1E1C;
+      --seed-surface:     #FFFFFF;
+      --seed-muted:       #6B7A72;
+      --seed-border:      #E3EBE6;
+      --seed-on-primary:  #FFFFFF;   /* text/icons on primary bg */
+      --seed-like:        #FF6B8A;   /* favourite heart */
+      --seed-primary:     #5DC994;   /* Mint green — macaron accent */
+      --seed-accent:      #5DC994;
+      --seed-radius:      16px;
+
+      /* derived */
+      --seed-primary-soft:  color-mix(in oklch, var(--seed-primary) 15%, transparent);
+      --seed-primary-muted: color-mix(in oklch, var(--seed-primary) 40%, var(--seed-bg));
+      --seed-primary-glow:  color-mix(in oklch, var(--seed-primary) 35%, transparent);
+      --seed-fg-soft:       color-mix(in oklch, var(--seed-fg) 5%, transparent);
+      --seed-surface-glass: color-mix(in oklch, var(--seed-surface) 90%, transparent);
+
+      /* category palette — macaron colours */
+      --cat-writing:  #5DC994;   /* mint        */
+      --cat-code:     #7B9CF4;   /* cornflower  */
+      --cat-translate:#FF9A7B;   /* peach       */
+      --cat-image:    #F4C94A;   /* lemon       */
+      --cat-analysis: #C9A0F5;   /* lavender    */
+      --cat-chat:     #6EC6D8;   /* sky         */
+
+      /* shadow tokens */
+      --shadow-xs:     0 1px 3px rgba(0,0,0,0.05);
+      --shadow-sm:     0 1px 4px rgba(0,0,0,0.06);
+      --shadow-md:     0 4px 16px -4px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04);
+      --shadow-card:   0 2px 12px -2px rgba(0,0,0,0.07), 0 1px 3px -1px rgba(0,0,0,0.04);
+      --shadow-fab:    0 8px 24px -4px var(--seed-primary-glow), 0 2px 8px -2px rgba(0,0,0,0.14);
+      --shadow-device: 0 30px 70px -10px rgba(0,0,0,0.5), 0 8px 24px -8px rgba(0,0,0,0.32);
+
+      /* fixed device chrome colours (not theme-switched) */
+      --device-frame-1: #2c2c2e;
+      --device-frame-2: #1c1c1e;
+      --device-frame-3: #0e0e10;
+      --device-rail:    #0a0a0c;
+      --device-island:  #000000;
+      --device-inset:   rgba(255,255,255,0.04);
+
+      /* typography */
+      --font-display: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+      --font-body:    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --font-mono:    'SF Mono', ui-monospace, Menlo, monospace;
+
+      --fs-h1:   24px;
+      --fs-h2:   18px;
+      --fs-h3:   15px;
+      --fs-body: 14px;
+      --fs-meta: 12px;
+
+      --radius-card: var(--seed-radius);
+      --radius-pill: 999px;
+    }
+
+    /* ─── Dark theme ─────────────────────────────────────────────── */
+    .theme-dark {
+      --seed-bg:      #111714;
+      --seed-fg:      #E8F0EB;
+      --seed-surface: #1B2420;
+      --seed-muted:   #829A88;
+      --seed-border:  rgba(255,255,255,0.09);
+      --seed-primary: #5DC994;
+    }
+
+    /* ─── Lavender theme ─────────────────────────────────────────── */
+    .theme-lavender {
+      --seed-bg:      #F5F3FF;
+      --seed-fg:      #1E1A2E;
+      --seed-surface: #FFFFFF;
+      --seed-muted:   #7A7299;
+      --seed-border:  #E3DFF5;
+      --seed-primary: #9B7AF0;
+      --cat-writing:  #9B7AF0;
+      --cat-code:     #7B9CF4;
+      --cat-translate:#FF9A7B;
+      --cat-image:    #F4C94A;
+      --cat-analysis: #C9A0F5;
+      --cat-chat:     #6EC6D8;
+    }
+
+    /* ─── Base reset ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; }
+
+    body {
+      background: color-mix(in oklch, var(--seed-primary) 8%, var(--seed-bg));
+      color: var(--seed-fg);
+      font-family: var(--font-body);
+      font-size: var(--fs-body);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      display: grid;
+      place-items: center;
+      padding: 28px 16px;
+      min-height: 100vh;
+    }
+
+    /* ─── Stage caption ──────────────────────────────────────────── */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+    .caption {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--seed-muted);
+    }
+    .caption strong { color: var(--seed-fg); font-weight: 600; }
+
+    /* ─── Theme switcher (above phone) ──────────────────────────── */
+    .theme-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .theme-btn {
+      padding: 5px 14px;
+      border: 1.5px solid var(--seed-border);
+      background: var(--seed-surface);
+      color: var(--seed-muted);
+      border-radius: var(--radius-pill);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s, border-color 0.18s;
+    }
+    .theme-btn.active {
+      background: var(--seed-primary);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    /* ─── Device frame ───────────────────────────────────────────── */
+    .device {
+      position: relative;
+      width: 390px;
+      height: 844px;
+      border-radius: 56px;
+      padding: 12px;
+      background: linear-gradient(160deg, var(--device-frame-1) 0%, var(--device-frame-2) 50%, var(--device-frame-3) 100%);
+      box-shadow:
+        0 0 0 1px var(--device-inset) inset,
+        0 0 0 2px var(--device-island) inset,
+        var(--shadow-device);
+      isolation: isolate;
+    }
+    .device::before, .device::after {
+      content: '';
+      position: absolute;
+      width: 3px;
+      background: linear-gradient(to bottom,
+        transparent 0%, rgba(255,255,255,0.06) 8%, transparent 16%,
+        transparent 84%, rgba(255,255,255,0.04) 92%, transparent 100%);
+      top: 100px; bottom: 100px;
+      pointer-events: none;
+    }
+    .device::before { left: -1px; }
+    .device::after  { right: -1px; }
+
+    /* Dynamic Island */
+    .island {
+      position: absolute;
+      top: 22px; left: 50%;
+      transform: translateX(-50%);
+      width: 124px; height: 36px;
+      background: var(--device-island);
+      border-radius: 999px;
+      z-index: 5;
+    }
+
+    /* Hardware buttons */
+    .btn-rail {
+      position: absolute;
+      width: 4px;
+      background: var(--device-rail);
+      border-radius: 2px;
+    }
+    .btn-rail.left-1  { left: -3px; top: 174px; height: 32px; }
+    .btn-rail.left-2  { left: -3px; top: 220px; height: 60px; }
+    .btn-rail.left-3  { left: -3px; top: 290px; height: 60px; }
+    .btn-rail.right-1 { right: -3px; top: 250px; height: 100px; }
+
+    /* ─── Screen surface ─────────────────────────────────────────── */
+    .screen {
+      position: relative;
+      width: 100%; height: 100%;
+      background: var(--seed-bg);
+      border-radius: 44px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.25s;
+    }
+
+    /* Status bar */
+    .statusbar {
+      flex: 0 0 47px;
+      padding: 18px 26px 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--seed-fg);
+      letter-spacing: -0.01em;
+    }
+    .statusbar .right { display: inline-flex; align-items: center; gap: 6px; }
+    .statusbar svg { width: 17px; height: 11px; fill: var(--seed-fg); }
+    .statusbar .battery { width: 25px; }
+
+    /* Content scroll area */
+    .content {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 16px;
+    }
+    .content::-webkit-scrollbar { display: none; }
+
+    /* Home indicator */
+    .home-indicator { flex: 0 0 28px; position: relative; }
+    .home-indicator::after {
+      content: '';
+      position: absolute;
+      left: 50%; bottom: 8px;
+      transform: translateX(-50%);
+      width: 134px; height: 5px;
+      background: var(--seed-fg);
+      border-radius: 999px;
+      opacity: 0.2;
+    }
+
+    /* ─── Header ─────────────────────────────────────────────────── */
+    .app-header {
+      padding: 10px 20px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      data-component: "AppHeader";
+    }
+    .avatar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cat-writing), var(--cat-analysis));
+      display: grid; place-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.01em;
+      flex-shrink: 0;
+    }
+    .greeting-block { line-height: 1.2; }
+    .greeting-sub {
+      font-size: 11px;
+      color: var(--seed-muted);
+      letter-spacing: 0.01em;
+    }
+    .greeting-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--seed-fg);
+      letter-spacing: -0.01em;
+    }
+    .header-actions { display: flex; gap: 6px; }
+    .icon-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--seed-surface);
+      border: 1px solid var(--seed-border);
+      display: grid; place-items: center;
+      color: var(--seed-fg);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+    .icon-btn svg {
+      width: 18px; height: 18px;
+      stroke: currentColor; fill: none;
+      stroke-width: 1.7;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    /* ─── Stats row ──────────────────────────────────────────────── */
+    .stats-row {
+      padding: 10px 20px 4px;
+      display: flex;
+      gap: 8px;
+    }
+    .stat-chip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      background: var(--seed-surface);
+      border: 1px solid var(--seed-border);
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--seed-fg);
+      box-shadow: var(--shadow-xs);
+    }
+    .stat-chip .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+    }
+    .stat-chip.green .dot { background: var(--seed-primary); }
+    .stat-chip.blue  .dot { background: var(--cat-code); }
+    .stat-chip .val  { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    /* ─── Search bar ─────────────────────────────────────────────── */
+    .search-wrap {
+      padding: 12px 20px 8px;
+    }
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 16px;
+      background: var(--seed-surface);
+      border: 1.5px solid var(--seed-border);
+      border-radius: 24px;
+      box-shadow: var(--shadow-md);
+      transition: box-shadow 0.18s, border-color 0.18s;
+    }
+    .search-bar:focus-within {
+      border-color: var(--seed-primary);
+      box-shadow: 0 4px 20px -4px var(--seed-primary-glow), 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .search-bar svg {
+      width: 17px; height: 17px;
+      stroke: var(--seed-muted); fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round; stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .search-input {
+      flex: 1;
+      border: 0; background: transparent;
+      font: inherit;
+      font-size: 14px;
+      color: var(--seed-fg);
+      outline: none;
+      line-height: 1;
+    }
+    .search-input::placeholder { color: var(--seed-muted); }
+    .search-suffix {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .search-shortcut {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      color: var(--seed-muted);
+      background: var(--seed-border);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    /* ─── Category tabs ──────────────────────────────────────────── */
+    .tabs-wrap {
+      padding: 4px 20px 8px;
+      data-component: "CategoryTabBar";
+    }
+    .tabs-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .tabs-scroll::-webkit-scrollbar { display: none; }
+    .tab-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+    .tab-pill.inactive {
+      background: var(--seed-surface);
+      color: var(--seed-muted);
+      border: 1px solid var(--seed-border);
+    }
+    .tab-pill.active {
+      background: var(--seed-primary);
+      color: var(--seed-on-primary);
+      border: 1px solid transparent;
+      box-shadow: 0 4px 12px -2px var(--seed-primary-glow);
+    }
+    .tab-pill .tab-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+    }
+    .tab-pill.active .tab-dot { background: rgba(255,255,255,0.7); }
+    .tab-pill.inactive .tab-dot { background: var(--seed-border); }
+
+    /* ─── Section label ──────────────────────────────────────────── */
+    .section-label {
+      padding: 8px 20px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--seed-muted);
+    }
+    .section-action {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--seed-primary);
+    }
+
+    /* ─── Prompt cards ───────────────────────────────────────────── */
+    .cards-list {
+      padding: 4px 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .prompt-card {
+      background: var(--seed-surface);
+      border-radius: var(--radius-card);
+      padding: 14px 14px 12px;
+      border: 1px solid var(--seed-border);
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+    .prompt-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: var(--card-accent, var(--seed-primary));
+      border-radius: var(--radius-card) var(--radius-card) 0 0;
+      opacity: 0.7;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .cat-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: grid; place-items: center;
+      flex-shrink: 0;
+      background: var(--icon-bg, var(--seed-primary-soft));
+    }
+    .cat-icon svg {
+      width: 18px; height: 18px;
+      stroke: var(--icon-color, var(--seed-primary)); fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+    .card-title-wrap { flex: 1; min-width: 0; }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--seed-fg);
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-meta {
+      font-size: 11px;
+      color: var(--seed-muted);
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      letter-spacing: 0.01em;
+    }
+    .card-fav {
+      width: 28px; height: 28px;
+      display: grid; place-items: center;
+      border-radius: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+      background: transparent;
+      border: 0;
+    }
+    .card-fav { color: var(--seed-muted); }
+    .card-fav.active { color: var(--seed-like); }
+    .card-fav svg {
+      width: 16px; height: 16px;
+      stroke: currentColor; fill: none;
+      stroke-width: 1.8;
+    }
+    .card-fav.active svg { fill: var(--seed-like); stroke: var(--seed-like); }
+
+    .card-preview {
+      font-size: 13px;
+      color: var(--seed-muted);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-tags { display: flex; gap: 5px; align-items: center; flex-wrap: nowrap; overflow: hidden; }
+    .card-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      background: var(--tag-bg, var(--seed-primary-soft));
+      color: var(--tag-color, var(--seed-primary));
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+    }
+    .card-copy {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--seed-primary);
+      padding: 4px 10px;
+      border: 1.5px solid var(--seed-primary);
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .card-copy svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+    /* ─── FAB ────────────────────────────────────────────────────── */
+    .fab {
+      position: absolute;
+      right: 18px;
+      bottom: 80px;
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--seed-primary) 0%, color-mix(in oklch, var(--seed-primary) 70%, #3dba74) 100%);
+      box-shadow: var(--shadow-fab);
+      display: grid;
+      place-items: center;
+      z-index: 10;
+      cursor: pointer;
+      border: 0;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .fab:hover { transform: scale(1.06); }
+    .fab svg {
+      width: 22px; height: 22px;
+      stroke: var(--seed-on-primary); fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    /* ─── Tab bar ────────────────────────────────────────────────── */
+    .tabbar {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 8px 0;
+      border-top: 1px solid var(--seed-border);
+      background: var(--seed-surface-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .tab {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 6px 0;
+      color: var(--seed-muted);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      font-family: var(--font-body);
+    }
+    .tab.active { color: var(--seed-primary); }
+    .tab svg {
+      width: 22px; height: 22px;
+      stroke: currentColor; fill: none;
+      stroke-width: 1.7;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+    .tab.active svg { stroke-width: 2.2; }
+    .tab .tab-label { line-height: 1; }
+
+    /* Tab active indicator dot */
+    .tab.active .tab-dot-ind {
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--seed-primary);
+      margin-top: 1px;
+    }
+  </style>
+</head>
+<body>
+<div class="stage">
+  <div class="caption"><strong>提示词库</strong> · 首页 · 高保真原型</div>
+
+  <!-- Theme controls -->
+  <div class="theme-row" role="group" aria-label="主题切换">
+    <button class="theme-btn active" onclick="setTheme('light',this)">☀ 浅色</button>
+    <button class="theme-btn" onclick="setTheme('dark',this)">🌙 深色</button>
+    <button class="theme-btn" onclick="setTheme('lavender',this)">💜 薰衣草</button>
+  </div>
+
+  <!-- iPhone 15 Pro Device -->
+  <div class="device" data-od-id="device">
+    <span class="btn-rail left-1"  aria-hidden="true"></span>
+    <span class="btn-rail left-2"  aria-hidden="true"></span>
+    <span class="btn-rail left-3"  aria-hidden="true"></span>
+    <span class="btn-rail right-1" aria-hidden="true"></span>
+    <span class="island"           aria-hidden="true"></span>
+
+    <div class="screen" id="screen" data-od-id="screen">
+
+      <!-- Status bar -->
+      <div class="statusbar" aria-hidden="true">
+        <span style="font-variant-numeric: tabular-nums;">9:41</span>
+        <span class="right">
+          <!-- signal -->
+          <svg viewBox="0 0 17 11">
+            <rect x="0"  y="7" width="3" height="4" rx="0.6"/>
+            <rect x="4"  y="5" width="3" height="6" rx="0.6"/>
+            <rect x="8"  y="3" width="3" height="8" rx="0.6"/>
+            <rect x="12" y="0" width="3" height="11" rx="0.6"/>
+          </svg>
+          <!-- wifi -->
+          <svg viewBox="0 0 17 11">
+            <path d="M8.5 1.5C5.5 1.5 2.7 2.6 0.5 4.6L2 6.1C3.8 4.5 6.1 3.6 8.5 3.6c2.4 0 4.7 0.9 6.5 2.5l1.5-1.5c-2.2-2-5-3.1-8-3.1zM3.5 7.6L5 9.1c1-0.9 2.2-1.4 3.5-1.4 1.3 0 2.5 0.5 3.5 1.4l1.5-1.5c-1.4-1.3-3.1-2-5-2-1.9 0-3.6 0.7-5 2zM6.5 10.6l2 2 2-2c-0.5-0.5-1.2-0.8-2-0.8s-1.5 0.3-2 0.8z"/>
+          </svg>
+          <!-- battery -->
+          <svg class="battery" viewBox="0 0 25 11">
+            <rect x="0.5" y="0.5" width="21" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-opacity="0.45"/>
+            <rect x="22" y="3.5" width="1.5" height="4" rx="0.4" fill="currentColor" fill-opacity="0.45"/>
+            <rect x="2" y="2" width="18" height="7" rx="1.4"/>
+          </svg>
+        </span>
+      </div>
+
+      <!-- Scrollable content -->
+      <main class="content" data-od-id="content" data-component="PromptListScreen">
+
+        <!-- Header -->
+        <header class="app-header" data-od-id="header" data-component="AppHeader">
+          <div class="avatar-wrap">
+            <div class="avatar" aria-label="用户头像">李</div>
+            <div class="greeting-block">
+              <div class="greeting-sub">早上好 👋</div>
+              <div class="greeting-name">我的提示词库</div>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button class="icon-btn" aria-label="通知">
+              <svg viewBox="0 0 24 24">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+            </button>
+            <button class="icon-btn" aria-label="更多设置">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="5"  r="1" fill="currentColor" stroke="none"/>
+                <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>
+                <circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Stats chips -->
+        <div class="stats-row" data-od-id="stats" data-component="StatsRow">
+          <div class="stat-chip green">
+            <span class="dot"></span>
+            <span class="val">42</span> 个提示词
+          </div>
+          <div class="stat-chip blue">
+            <span class="dot"></span>
+            <span class="val">6</span> 个分类
+          </div>
+        </div>
+
+        <!-- Search bar -->
+        <div class="search-wrap" data-od-id="search" data-component="SearchBar">
+          <div class="search-bar">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input class="search-input" type="search" placeholder="搜索提示词、分类…" aria-label="搜索提示词" />
+            <span class="search-shortcut">⌘K</span>
+          </div>
+        </div>
+
+        <!-- Category tabs -->
+        <div class="tabs-wrap" data-od-id="categories" data-component="CategoryTabBar">
+          <div class="tabs-scroll" role="tablist" aria-label="提示词分类">
+            <button class="tab-pill active" role="tab" aria-selected="true">
+              <span class="tab-dot"></span>全部
+            </button>
+            <button class="tab-pill inactive" role="tab" aria-selected="false" style="--pill-accent:var(--cat-writing);">
+              ✍️ 写作创作
+            </button>
+            <button class="tab-pill inactive" role="tab" aria-selected="false">
+              💻 代码开发
+            </button>
+            <button class="tab-pill inactive" role="tab" aria-selected="false">
+              🌐 翻译润色
+            </button>
+            <button class="tab-pill inactive" role="tab" aria-selected="false">
+              🖼 图像生成
+            </button>
+            <button class="tab-pill inactive" role="tab" aria-selected="false">
+              📊 数据分析
+            </button>
+          </div>
+        </div>
+
+        <!-- Section label -->
+        <div class="section-label" data-od-id="section-header">
+          <span class="section-title">最近使用</span>
+          <span class="section-action">查看全部</span>
+        </div>
+
+        <!-- Prompt cards list -->
+        <div class="cards-list" data-od-id="prompt-list" data-component="PromptCardList">
+
+          <!-- Card 1: Writing -->
+          <article class="prompt-card" data-component="PromptCard" style="--card-accent:var(--cat-writing);" aria-label="提示词：爆款小红书文案生成器">
+            <div class="card-top">
+              <div class="cat-icon" style="--icon-bg:color-mix(in oklch,var(--cat-writing) 15%,transparent);--icon-color:var(--cat-writing);">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                </svg>
+              </div>
+              <div class="card-title-wrap">
+                <h2 class="card-title">爆款小红书文案生成器</h2>
+                <div class="card-meta">写作创作 · 昨天使用</div>
+              </div>
+              <button class="card-fav active" aria-label="已收藏">
+                <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </button>
+            </div>
+            <p class="card-preview">帮我写一篇关于「{{主题}}」的小红书笔记，要求吸引眼球的标题、丰富的emoji表情、分点叙述，字数500字左右，风格活泼可爱。</p>
+            <div class="card-footer">
+              <div class="card-tags">
+                <span class="card-tag" style="--tag-bg:color-mix(in oklch,var(--cat-writing) 13%,transparent);--tag-color:color-mix(in oklch,var(--cat-writing) 80%,#000);">写作</span>
+                <span class="card-tag" style="--tag-bg:color-mix(in oklch,var(--cat-chat) 13%,transparent);--tag-color:color-mix(in oklch,var(--cat-chat) 80%,#000);">营销</span>
+              </div>
+              <button class="card-copy" aria-label="复制提示词">
+                <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                复制
+              </button>
+            </div>
+          </article>
+
+          <!-- Card 2: Code -->
+          <article class="prompt-card" style="--card-accent:var(--cat-code);" aria-label="提示词：代码审查专家">
+            <div class="card-top">
+              <div class="cat-icon" style="--icon-bg:color-mix(in oklch,var(--cat-code) 15%,transparent);--icon-color:var(--cat-code);">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+                </svg>
+              </div>
+              <div class="card-title-wrap">
+                <h2 class="card-title">代码审查专家</h2>
+                <div class="card-meta">代码开发 · 2天前使用</div>
+              </div>
+              <button class="card-fav" aria-label="收藏">
+                <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </button>
+            </div>
+            <p class="card-preview">你是一位资深的代码审查专家，请对以下代码进行全面审查：检查潜在的Bug、性能优化点、安全漏洞和代码规范问题。</p>
+            <div class="card-footer">
+              <div class="card-tags">
+                <span class="card-tag" style="--tag-bg:color-mix(in oklch,var(--cat-code) 13%,transparent);--tag-color:color-mix(in oklch,var(--cat-code) 80%,#000);">代码</span>
+                <span class="card-tag" style="--tag-bg:color-mix(in oklch,var(--cat-analysis) 13%,transparent);--tag-color:color-mix(in oklch,var(--cat-analysis) 80%,#000);">审查</span>
+              </div>
+              <button class="card-copy" aria-label="复制提示词">
+                <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                复制
+              </button>
+            </div>
+          </article>
+
+          <!-- Card 3: Translate -->
+          <article class="prompt-card" style="--card-accent:var(--cat-translate);" aria-label="提示词：专业翻译官">
+            <div class="card-top">
+              <div class="cat-icon" style="--icon-bg:color-mix(in oklch,var(--cat-translate) 15%,transparent);--icon-color:var(--cat-translate);">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>
+                </svg>
+              </div>
+              <div class="card-title-wrap">
+                <h2 class="card-title">地道英语翻译润色师</h2>
+                <div class="card-meta">翻译润色 · 今天使用</div>
+              </div>
+              <button class="card-fav active" aria-label="已收藏">
+                <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </button>
+            </div>
+            <p class="card-preview">将以下中文内容翻译成地道的英语，要求语言流畅自然、符合英美表达习惯，并附上逐句对照和词汇注释。</p>
+            <div class="card-footer">
+              <div class="card-tags">
+                <span class="card-tag" style="--tag-bg:color-mix(in oklch,var(--cat-translate) 13%,transparent);--tag-color:color-mix(in oklch,var(--cat-translate) 80%,#000);">翻译</span>
+                <span class="card-tag" style="--tag-bg:color-mix(in oklch,var(--cat-writing) 13%,transparent);--tag-color:color-mix(in oklch,var(--cat-writing) 80%,#000);">润色</span>
+              </div>
+              <button class="card-copy" aria-label="复制提示词">
+                <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                复制
+              </button>
+            </div>
+          </article>
+
+          <!-- Card 4: Image Gen -->
+          <article class="prompt-card" style="--card-accent:var(--cat-image);" aria-label="提示词：Midjourney 提示词专家">
+            <div class="card-top">
+              <div class="cat-icon" style="--icon-bg:color-mix(in oklch,var(--cat-image) 18%,transparent);--icon-color:color-mix(in oklch,var(--cat-image) 80%,#000);">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+                </svg>
+              </div>
+              <div class="card-title-wrap">
+                <h2 class="card-title">Midjourney 提示词专家</h2>
+                <div class="card-meta">图像生成 · 3天前使用</div>
+              </div>
+              <button class="card-fav" aria-label="收藏">
+                <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </button>
+            </div>
+            <p class="card-preview">将我的创意「{{描述}}」转化为专业的 Midjourney 英语提示词，包含：主体、风格、光线、视角、质量参数（--ar --v --q）。</p>
+            <div class="card-footer">
+              <div class="card-tags">
+                <span class="card-tag" style="--tag-bg:color-mix(in oklch,var(--cat-image) 15%,transparent);--tag-color:color-mix(in oklch,var(--cat-image) 80%,#000);">图像</span>
+                <span class="card-tag" style="--tag-bg:color-mix(in oklch,var(--cat-analysis) 13%,transparent);--tag-color:color-mix(in oklch,var(--cat-analysis) 80%,#000);">创意</span>
+              </div>
+              <button class="card-copy" aria-label="复制提示词">
+                <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                复制
+              </button>
+            </div>
+          </article>
+
+          <!-- Card 5: Analysis -->
+          <article class="prompt-card" style="--card-accent:var(--cat-analysis);" aria-label="提示词：商业数据分析助手">
+            <div class="card-top">
+              <div class="cat-icon" style="--icon-bg:color-mix(in oklch,var(--cat-analysis) 15%,transparent);--icon-color:var(--cat-analysis);">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+                </svg>
+              </div>
+              <div class="card-title-wrap">
+                <h2 class="card-title">商业数据分析助手</h2>
+                <div class="card-meta">数据分析 · 本周使用</div>
+              </div>
+              <button class="card-fav" aria-label="收藏">
+                <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </button>
+            </div>
+            <p class="card-preview">作为资深商业分析师，请对以下数据进行深度分析：识别趋势、发现异常、提出改进建议，并以清晰的结构化报告呈现。</p>
+            <div class="card-footer">
+              <div class="card-tags">
+                <span class="card-tag" style="--tag-bg:color-mix(in oklch,var(--cat-analysis) 13%,transparent);--tag-color:color-mix(in oklch,var(--cat-analysis) 80%,#000);">分析</span>
+                <span class="card-tag" style="--tag-bg:color-mix(in oklch,var(--cat-code) 13%,transparent);--tag-color:color-mix(in oklch,var(--cat-code) 80%,#000);">商业</span>
+              </div>
+              <button class="card-copy" aria-label="复制提示词">
+                <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                复制
+              </button>
+            </div>
+          </article>
+
+          <!-- Card 6: Chat / companion -->
+          <article class="prompt-card" style="--card-accent:var(--cat-chat);" aria-label="提示词：苏格拉底式讨论伙伴">
+            <div class="card-top">
+              <div class="cat-icon" style="--icon-bg:color-mix(in oklch,var(--cat-chat) 15%,transparent);--icon-color:var(--cat-chat);">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+              </div>
+              <div class="card-title-wrap">
+                <h2 class="card-title">苏格拉底式讨论伙伴</h2>
+                <div class="card-meta">对话助手 · 上周使用</div>
+              </div>
+              <button class="card-fav active" aria-label="已收藏">
+                <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </button>
+            </div>
+            <p class="card-preview">用苏格拉底式提问法与我深入探讨「{{话题}}」，不直接给出答案，通过引导性问题帮助我自己得出结论和洞见。</p>
+            <div class="card-footer">
+              <div class="card-tags">
+                <span class="card-tag" style="--tag-bg:color-mix(in oklch,var(--cat-chat) 13%,transparent);--tag-color:color-mix(in oklch,var(--cat-chat) 80%,#000);">对话</span>
+                <span class="card-tag" style="--tag-bg:color-mix(in oklch,var(--cat-writing) 13%,transparent);--tag-color:color-mix(in oklch,var(--cat-writing) 80%,#000);">思考</span>
+              </div>
+              <button class="card-copy" aria-label="复制提示词">
+                <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                复制
+              </button>
+            </div>
+          </article>
+
+        </div>
+        <!-- extra bottom padding so FAB doesn't cover last card -->
+        <div style="height: 48px;"></div>
+      </main>
+
+      <!-- FAB -->
+      <button class="fab" aria-label="新增提示词" data-od-id="fab" data-component="FloatingAddButton">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+      </button>
+
+      <!-- Bottom tab bar -->
+      <nav class="tabbar" data-od-id="tabbar" data-component="BottomTabBar" aria-label="主导航">
+        <button class="tab active" aria-label="首页" aria-current="page">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          <span class="tab-label">首页</span>
+          <span class="tab-dot-ind"></span>
+        </button>
+        <button class="tab" aria-label="发现">
+          <svg viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m21 21-4.35-4.35"/>
+          </svg>
+          <span class="tab-label">发现</span>
+        </button>
+        <button class="tab" aria-label="收藏">
+          <svg viewBox="0 0 24 24">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+          <span class="tab-label">收藏</span>
+        </button>
+        <button class="tab" aria-label="我的">
+          <svg viewBox="0 0 24 24">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span class="tab-label">我的</span>
+        </button>
+      </nav>
+
+      <div class="home-indicator" aria-hidden="true"></div>
+    </div><!-- .screen -->
+  </div><!-- .device -->
+</div><!-- .stage -->
+
+<script>
+  /* Theme switching */
+  function setTheme(name, btn) {
+    const screen = document.getElementById('screen');
+    screen.classList.remove('theme-dark', 'theme-lavender');
+    if (name === 'dark')     screen.classList.add('theme-dark');
+    if (name === 'lavender') screen.classList.add('theme-lavender');
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  /* Category tab interaction */
+  document.querySelectorAll('.tab-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('.tab-pill').forEach(p => {
+        p.classList.remove('active');
+        p.classList.add('inactive');
+        p.setAttribute('aria-selected', 'false');
+      });
+      pill.classList.remove('inactive');
+      pill.classList.add('active');
+      pill.setAttribute('aria-selected', 'true');
+    });
+  });
+
+  /* Fav toggle */
+  document.querySelectorAll('.card-fav').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.classList.toggle('active');
+      btn.setAttribute('aria-label', btn.classList.contains('active') ? '已收藏' : '收藏');
+    });
+  });
+
+  /* Copy ripple feedback */
+  document.querySelectorAll('.card-copy').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const orig = btn.innerHTML;
+      btn.innerHTML = `<svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.5"><polyline points="20 6 9 17 4 12"/></svg> 已复制`;
+      setTimeout(() => btn.innerHTML = orig, 1400);
+    });
+  });
+</script>
+</body>
+</html>
