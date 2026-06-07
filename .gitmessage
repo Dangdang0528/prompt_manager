@@ -1,0 +1,31 @@
+# <type>(<scope>): <subject>
+
+# 类型说明（必填）:
+#   feat:     新功能
+#   fix:      修复 bug
+#   docs:     文档更新
+#   style:    代码格式（不影响代码运行的变动）
+#   refactor: 重构（既不新增功能，也不是修复 bug）
+#   test:     测试相关
+#   chore:    构建/工具相关
+
+# 范围说明（可选）:
+#   backend:  后端 API
+#   extension:浏览器插件
+#   uniapp:   跨平台应用
+#   docs:     文档
+#   root:     根目录配置
+
+# 主题说明（必填）:
+#   使用简洁的描述，不超过 50 字符
+#   使用现在时（"add feature" 而非 "added feature"）
+#   首字母小写，末尾不加句号
+
+# 正文说明（可选）:
+#   详细描述本次提交的目的和改动内容
+#   每行不超过 72 字符
+
+# 相关 issue（可选）:
+#   Closes #123
+#   Fixes #456
+#   Related to #789
