@@ -11,6 +11,15 @@ if (!class_exists('BaseModel', false)) {
 class CategoryModel extends BaseModel {
     protected $table = 'categories';
     
+    // 获取所有分类（包含提示词数量，使用参数化查询）
+    public function getAllCategoriesWithCount(): array {
+        $sql = "SELECT c.*, 
+                (SELECT COUNT(*) FROM prompts p WHERE p.category_id = c.id AND p.is_delete = 0) as prompt_count 
+                FROM categories c 
+                ORDER BY c.sort_order";
+        return $this->db->query($sql);
+    }
+    
     public function getAllCategories(): array {
         $sql = "SELECT c.*, COUNT(p.id) as prompt_count 
                 FROM categories c 

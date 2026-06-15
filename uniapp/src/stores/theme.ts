@@ -30,6 +30,14 @@ export const useThemeStore = defineStore('theme', () => {
         page.classList.add('theme-lavender')
       }
     }
+    
+    const html = document.querySelector('html')
+    if (html) {
+      html.classList.remove('pc-dark')
+      if (theme.value === 'dark') {
+        html.classList.add('pc-dark')
+      }
+    }
   }
 
   return {

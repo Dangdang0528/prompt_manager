@@ -1,99 +1,107 @@
 <template>
   <view class="page-container">
-    <view class="nav-bar" :style="{ paddingTop: statusBarHeight + 'px' }">
-      <view class="nav-left" @click="goBack">
-        <text class="nav-icon">←</text>
+    <view v-if="!isPC" class="mobile-content">
+      <view class="nav-bar" :style="{ paddingTop: statusBarHeight + 'px' }">
+        <view class="nav-left" @click="goBack">
+          <text class="nav-icon">←</text>
+        </view>
+        <text class="nav-title">分类管理</text>
+        <view class="nav-right" @click="showAddModal = true">
+          <text class="nav-add">+ 添加</text>
+        </view>
       </view>
-      <text class="nav-title">分类管理</text>
-      <view class="nav-right" @click="showAddModal = true">
-        <text class="nav-add">+ 添加</text>
+
+      <scroll-view class="content" scroll-y>
+        <view class="stats-card">
+          <view class="stat-item">
+            <text class="stat-value">{{ categories.length }}</text>
+            <text class="stat-label">分类总数</text>
+          </view>
+          <view class="stat-divider"></view>
+          <view class="stat-item">
+            <text class="stat-value">{{ totalPromptCount }}</text>
+            <text class="stat-label">提示词总数</text>
+          </view>
+        </view>
+
+        <view class="list-header">
+          <text class="list-title">所有分类</text>
+          <text class="list-hint">点击编辑或删除</text>
+        </view>
+
+        <view class="category-list">
+          <view 
+            v-for="cat in categories" 
+            :key="cat.id"
+            class="category-item"
+            @click="goToCategoryList(cat)"
+          >
+            <view class="cat-left">
+              <view class="cat-dot" :style="{ background: cat.color }"></view>
+              <text class="cat-name">{{ cat.name }}</text>
+              <text class="cat-count">{{ cat.prompt_count || 0 }} 个提示词</text>
+            </view>
+            <view class="cat-right">
+              <view class="cat-action" @click.stop="editCategory(cat)">
+                <text class="action-icon">✏️</text>
+              </view>
+              <view class="cat-action" @click.stop="deleteCategoryAction(cat.id)">
+                <text class="action-icon">🗑️</text>
+              </view>
+              <text class="cat-arrow">›</text>
+            </view>
+          </view>
+        </view>
+
+        <view v-if="categories.length === 0" class="empty-state">
+          <text class="empty-icon">📁</text>
+          <text class="empty-text">暂无分类，快去添加吧</text>
+          <view class="empty-btn" @click="showAddModal = true">添加分类</view>
+        </view>
+      </scroll-view>
+
+      <view v-if="showAddModal" class="modal-overlay" @click="closeModal">
+        <view class="modal-content" @click.stop>
+          <view class="modal-header">
+            <text class="modal-title">{{ editingCategory ? '编辑分类' : '新建分类' }}</text>
+            <text class="modal-close" @click="closeModal">×</text>
+          </view>
+          <view class="modal-body">
+            <view class="form-group">
+              <text class="form-label">分类名称</text>
+              <input 
+                class="form-input" 
+                type="text" 
+                placeholder="请输入分类名称"
+                v-model="form.name"
+              />
+            </view>
+            <view class="form-group">
+              <text class="form-label">分类颜色</text>
+              <view class="color-picker">
+                <view 
+                  v-for="color in colorOptions" 
+                  :key="color"
+                  class="color-item"
+                  :class="{ selected: form.color === color }"
+                  :style="{ background: color }"
+                  @click="form.color = color"
+                ></view>
+              </view>
+            </view>
+          </view>
+          <view class="modal-footer">
+            <view class="modal-btn cancel-btn" @click="closeModal">取消</view>
+            <view class="modal-btn confirm-btn" @click="saveCategory">保存</view>
+          </view>
+        </view>
       </view>
     </view>
 
-    <scroll-view class="content" scroll-y>
-      <view class="stats-card">
-        <view class="stat-item">
-          <text class="stat-value">{{ categories.length }}</text>
-          <text class="stat-label">分类总数</text>
-        </view>
-        <view class="stat-divider"></view>
-        <view class="stat-item">
-          <text class="stat-value">{{ totalPromptCount }}</text>
-          <text class="stat-label">提示词总数</text>
-        </view>
-      </view>
-
-      <view class="list-header">
-        <text class="list-title">所有分类</text>
-        <text class="list-hint">点击编辑或删除</text>
-      </view>
-
-      <view class="category-list">
-        <view 
-          v-for="cat in categories" 
-          :key="cat.id"
-          class="category-item"
-          @click="goToCategoryList(cat)"
-        >
-          <view class="cat-left">
-            <view class="cat-dot" :style="{ background: cat.color }"></view>
-            <text class="cat-name">{{ cat.name }}</text>
-            <text class="cat-count">{{ cat.prompt_count || 0 }} 个提示词</text>
-          </view>
-          <view class="cat-right">
-            <view class="cat-action" @click.stop="editCategory(cat)">
-              <text class="action-icon">✏️</text>
-            </view>
-            <view class="cat-action" @click.stop="deleteCategoryAction(cat.id)">
-              <text class="action-icon">🗑️</text>
-            </view>
-            <text class="cat-arrow">›</text>
-          </view>
-        </view>
-      </view>
-
-      <view v-if="categories.length === 0" class="empty-state">
-        <text class="empty-icon">📁</text>
-        <text class="empty-text">暂无分类，快去添加吧</text>
-        <view class="empty-btn" @click="showAddModal = true">添加分类</view>
-      </view>
-    </scroll-view>
-
-    <view v-if="showAddModal" class="modal-overlay" @click="closeModal">
-      <view class="modal-content" @click.stop>
-        <view class="modal-header">
-          <text class="modal-title">{{ editingCategory ? '编辑分类' : '新建分类' }}</text>
-          <text class="modal-close" @click="closeModal">×</text>
-        </view>
-        <view class="modal-body">
-          <view class="form-group">
-            <text class="form-label">分类名称</text>
-            <input 
-              class="form-input" 
-              type="text" 
-              placeholder="请输入分类名称"
-              v-model="form.name"
-            />
-          </view>
-          <view class="form-group">
-            <text class="form-label">分类颜色</text>
-            <view class="color-picker">
-              <view 
-                v-for="color in colorOptions" 
-                :key="color"
-                class="color-item"
-                :class="{ selected: form.color === color }"
-                :style="{ background: color }"
-                @click="form.color = color"
-              ></view>
-            </view>
-          </view>
-        </view>
-        <view class="modal-footer">
-          <view class="modal-btn cancel-btn" @click="closeModal">取消</view>
-          <view class="modal-btn confirm-btn" @click="saveCategory">保存</view>
-        </view>
-      </view>
+    <view v-else class="pc-content">
+      <PcHeader />
+      <PcCategory />
+      <PcFooter />
     </view>
   </view>
 </template>
@@ -102,11 +110,16 @@
 import { ref, computed, onMounted } from 'vue'
 import { categoryApi } from '@/utils/api-client'
 import type { Category } from '@/types'
+import { isPC as checkPC } from '@/utils/device'
+import PcCategory from '@/components/pc/PcCategory.vue'
+import PcHeader from '@/components/pc/PcHeader.vue'
+import PcFooter from '@/components/pc/PcFooter.vue'
 
 interface CategoryWithCount extends Category {
   prompt_count?: number
 }
 
+const isPC = ref(false)
 const statusBarHeight = ref(14)
 const showAddModal = ref(false)
 const editingCategory = ref<Category | null>(null)
@@ -127,6 +140,7 @@ const totalPromptCount = computed(() => {
 })
 
 onMounted(async () => {
+  isPC.value = checkPC()
   const sysInfo = uni.getSystemInfoSync()
   statusBarHeight.value = sysInfo.statusBarHeight || 14
   await loadCategories()
@@ -229,8 +243,12 @@ function goBack() {
 .page-container {
   min-height: 100vh;
   background: var(--seed-bg, #F4F7F5);
+}
+
+.mobile-content {
   display: flex;
   flex-direction: column;
+  min-height: 100vh;
 }
 
 .nav-bar {

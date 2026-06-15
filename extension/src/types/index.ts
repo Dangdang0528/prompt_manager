@@ -28,6 +28,7 @@ export interface ApiConfig {
   api_key: string
   api_url: string
   api_provider: string
+  api_model?: string
 }
 
 export interface ExtensionSettings {
@@ -40,6 +41,7 @@ export interface ExtensionSettings {
   aiApiKey: string
   aiApiUrl: string
   aiApiProvider: string
+  aiApiModel: string
 
   // 功能开关
   enableRating: boolean

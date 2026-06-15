@@ -43,7 +43,7 @@
 
 #### 1.5.3 资源共享
 浏览器插件与现有项目共享以下资源：
-- **后端 API**：使用同一套 PHP API（`http://prompt_api.dangdang.site/`）
+- **后端 API**：使用同一套 PHP API（`https://prompt.dangdang.site/`）
 - **类型定义**：复用 `src/types/index.ts` 中的类型定义
 - **设计风格**：保持一致的视觉风格和配色方案
 
@@ -325,7 +325,7 @@ extension/
 
 ### 6.1 云端存储（优先）
 
-使用现有 PHP API 进行数据存储，API 地址：`http://prompt_api.dangdang.site/`
+使用现有 PHP API 进行数据存储，API 地址：`https://prompt.dangdang.site/`
 
 #### 数据模型
 
@@ -581,7 +581,7 @@ dist/
 ## 附录：API 接口参考
 
 ### 提示词 API（后端）
-**基础 URL**: `http://prompt_api.dangdang.site/`
+**基础 URL**: `https://prompt.dangdang.site/`
 
 | 方法 | 路径 | 描述 |
 |------|------|------|
@@ -592,7 +592,7 @@ dist/
 | DELETE | `/prompts/{id}` | 删除提示词 |
 
 ### 分类 API（后端）
-**基础 URL**: `http://prompt_api.dangdang.site/`
+**基础 URL**: `https://prompt.dangdang.site/`
 
 | 方法 | 路径 | 描述 |
 |------|------|------|

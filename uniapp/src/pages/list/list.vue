@@ -1,5 +1,13 @@
 <template>
-  <view class="page-container">
+  <!-- #ifdef H5 -->
+  <view v-if="isPC" class="pc-container">
+    <PcHeader />
+    <PcPromptList />
+  </view>
+  <!-- #endif -->
+
+  <!-- 移动端界面 -->
+  <view v-else class="page-container">
     <view class="navbar" :style="{ paddingTop: statusBarHeight + 'px' }">
       <view class="nav-content">
         <text class="nav-back" @tap="goBack">←</text>
@@ -80,15 +88,21 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { usePromptStore } from '@/stores/prompt'
 import { useCategoryStore } from '@/stores/category'
 import type { Prompt } from '@/types'
 
+// PC端组件导入
+import PcHeader from '@/components/pc/PcHeader.vue'
+import PcPromptList from '@/components/pc/PcPromptList.vue'
+import { isPC as checkPC, onResize } from '@/utils/device'
+
 const promptStore = usePromptStore()
 const categoryStore = useCategoryStore()
 
+const isPC = ref(false)
 const statusBarHeight = ref(44)
 const isLoading = ref(false)
 const keyword = ref('')
@@ -136,8 +150,18 @@ const emptyText = computed(() => {
 })
 
 onMounted(() => {
+  isPC.value = checkPC()
+  
   const sysInfo = uni.getSystemInfoSync()
   statusBarHeight.value = sysInfo.statusBarHeight || 44
+  
+  const cleanup = onResize((deviceType) => {
+    isPC.value = deviceType === 'pc'
+  })
+  
+  onUnmounted(() => {
+    cleanup()
+  })
 })
 
 onLoad(async (options) => {
@@ -178,12 +202,8 @@ function getCategoryName(categoryId: string): string {
 
 function getCategoryIcon(categoryId: string): string {
   const icons: Record<string, string> = {
-    writing: '✍️',
-    code: '💻',
-    translate: '🌐',
-    image: '🖼',
-    analysis: '📊',
-    chat: '💬',
+    writing: '✍️', code: '💻', translate: '🌐',
+    image: '🖼', analysis: '📊', chat: '💬'
   }
   const category = categoryStore.getCategoryById(categoryId)
   const name = category?.name || ''

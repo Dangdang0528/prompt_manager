@@ -1,5 +1,14 @@
 <template>
-  <view class="page-container">
+  <!-- #ifdef H5 -->
+  <view v-if="isPC" class="pc-container">
+    <PcHeader />
+    <PcPromptDetail />
+    <PcFooter />
+  </view>
+  <!-- #endif -->
+
+  <!-- 移动端界面 -->
+  <view v-else class="page-container">
     <view class="navbar" :style="{ paddingTop: statusBarHeight + 'px' }">
       <view class="nav-content">
         <text class="nav-back" @tap="goBack">←</text>
@@ -220,15 +229,22 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { usePromptStore } from '@/stores/prompt'
 import { useCategoryStore } from '@/stores/category'
 import type { Prompt, Category } from '@/types'
 
+// PC端组件导入
+import PcPromptDetail from '@/components/pc/PcPromptDetail.vue'
+import PcHeader from '@/components/pc/PcHeader.vue'
+import PcFooter from '@/components/pc/PcFooter.vue'
+import { isPC as checkPC, onResize } from '@/utils/device'
+
 const promptStore = usePromptStore()
 const categoryStore = useCategoryStore()
 
-const statusBarHeight = ref(14)
+const isPC = ref(false)
+const statusBarHeight = ref(44)
 const prompt = ref<Prompt | null>(null)
 const historyList = ref<any[]>([])
 const categories = ref<Category[]>([])
@@ -252,11 +268,21 @@ const selectedCategoryName = computed(() => {
   return category?.name || '请选择分类'
 })
 
-onMounted(async () => {
+onMounted(() => {
+  isPC.value = checkPC()
+  
   const sysInfo = uni.getSystemInfoSync()
-  statusBarHeight.value = sysInfo.statusBarHeight || 14
-
-  await loadData()
+  statusBarHeight.value = sysInfo.statusBarHeight || 44
+  
+  const cleanup = onResize((deviceType) => {
+    isPC.value = deviceType === 'pc'
+  })
+  
+  onUnmounted(() => {
+    cleanup()
+  })
+  
+  loadData()
 })
 
 async function loadData() {
@@ -322,7 +348,6 @@ function toggleEditMode() {
 }
 
 function goToEdit() {
-  // 直接切换到编辑模式
   isEditMode.value = true
 }
 
@@ -373,7 +398,7 @@ async function toggleFavorite() {
   if (!prompt.value) return
   try {
     await promptStore.toggleFavorite(prompt.value.id)
-    await loadData() // 重新加载数据以更新收藏状态
+    await loadData()
     uni.showToast({
       title: getIsFavorite() ? '已取消收藏' : '已收藏',
       icon: 'success',
@@ -475,7 +500,6 @@ function goBack() {
 
 .content {
   padding: 16px;
-  
 }
 
 .card {

@@ -1,5 +1,68 @@
 <template>
-  <view class="page-container">
+  <!-- #ifdef H5 -->
+  <view v-if="isPC" class="pc-container">
+    <PcHeader />
+    <main class="pc-main-content">
+      <PcSearch :totalCount="totalCount" />
+      <PcCategoryNav 
+        :selectedId="promptStore.selectedCategoryId" 
+        @select="handleCategorySelect" 
+      />
+      
+      <div v-if="promptStore.isLoading" class="pc-loading">
+        <div class="pc-loading-spinner"></div>
+      </div>
+      
+      <div v-else-if="displayedPrompts.length > 0" class="pc-grid">
+        <PcPromptCard 
+          v-for="prompt in displayedPrompts" 
+          :key="prompt.id" 
+          :prompt="prompt" 
+        />
+      </div>
+      
+      <div v-else class="pc-empty-state">
+        <text class="pc-empty-icon">📭</text>
+        <text class="pc-empty-text">暂无提示词，快去添加吧</text>
+        <button class="pc-empty-btn" @click="goToEdit">添加提示词</button>
+      </div>
+      
+      <div 
+        v-if="!promptStore.isLoading && displayedPrompts.length > 0 && hasMore" 
+        ref="loadMoreRef"
+        class="pc-load-more"
+      >
+        <div class="pc-load-more-content">
+          <text class="pc-load-more-text">加载更多</text>
+          <span class="pc-load-more-count">（还有 {{ totalCount - loadCount }} 条）</span>
+        </div>
+      </div>
+      
+      <div 
+        v-if="isLoadingMore && displayedPrompts.length > 0" 
+        class="pc-load-more pc-loading-more"
+      >
+        <div class="pc-loading-dots">
+          <span class="pc-dot"></span>
+          <span class="pc-dot"></span>
+          <span class="pc-dot"></span>
+        </div>
+        <text class="pc-loading-text">加载中...</text>
+      </div>
+      
+      <div 
+        v-if="!promptStore.isLoading && displayedPrompts.length > 0 && !hasMore" 
+        class="pc-load-more pc-load-end"
+      >
+        <text class="pc-end-text">已加载全部 {{ totalCount }} 条提示词</text>
+      </div>
+    </main>
+    <PcFooter />
+  </view>
+  <!-- #endif -->
+
+  <!-- 移动端界面 -->
+  <view v-else class="page-container">
     <scroll-view class="content" scroll-y>
       <view class="app-header">
         <view class="avatar-wrap">
@@ -112,9 +175,9 @@
                 {{ tag }}
               </view>
             </view>
-            <view class="card-copy" @click="handleCopy(prompt.content)">
+            <view class="card-copy" @click.stop="handleCopy(prompt.id, prompt.content)">
               <text class="copy-icon">📋</text>
-              <text class="copy-text">{{ copyText }}</text>
+              <text class="copy-text">{{ copyStates[prompt.id] || '复制' }}</text>
             </view>
           </view>
         </view>
@@ -134,15 +197,33 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { usePromptStore } from '@/stores/prompt'
 import { useCategoryStore } from '@/stores/category'
 import type { Category } from '@/types'
+import { isPC as checkPC, onResize } from '@/utils/device'
+
+// PC端组件导入
+import PcHeader from '@/components/pc/PcHeader.vue'
+import PcSearch from '@/components/pc/PcSearch.vue'
+import PcCategoryNav from '@/components/pc/PcCategoryNav.vue'
+import PcPromptCard from '@/components/pc/PcPromptCard.vue'
+import PcFooter from '@/components/pc/PcFooter.vue'
 
 const promptStore = usePromptStore()
 const categoryStore = useCategoryStore()
-const copyText = ref('复制')
+const copyStates = ref<Record<string, string>>({})
 const localSearchQuery = ref('')
+
+const isPC = ref(false)
+
+// 流式加载相关
+const pageSize = 40
+const loadCount = ref(40)
+const hasMore = ref(true)
+const isLoadingMore = ref(false)
+const loadMoreRef = ref<HTMLElement | null>(null)
+let observer: IntersectionObserver | null = null
 
 const allCategories = computed(() => [
   { id: 'all', name: '全部', color: '#5DC994' },
@@ -151,8 +232,69 @@ const allCategories = computed(() => [
 
 const categoryCount = computed(() => categoryStore.categories.length)
 
+const totalCount = computed(() => promptStore.filteredPrompts.length)
+
+const displayedPrompts = computed(() => {
+  return promptStore.filteredPrompts.slice(0, loadCount.value)
+})
+
+function setupInfiniteScroll() {
+  observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && hasMore.value && !isLoadingMore.value) {
+          loadMore()
+        }
+      })
+    },
+    {
+      rootMargin: '200px',
+      threshold: 0.1
+    }
+  )
+  
+  if (loadMoreRef.value) {
+    observer.observe(loadMoreRef.value)
+  }
+}
+
+function loadMore() {
+  if (isLoadingMore.value || !hasMore.value) return
+  
+  isLoadingMore.value = true
+  setTimeout(() => {
+    const newLoadCount = loadCount.value + pageSize
+    if (newLoadCount >= totalCount.value) {
+      loadCount.value = totalCount.value
+      hasMore.value = false
+    } else {
+      loadCount.value = newLoadCount
+    }
+    isLoadingMore.value = false
+  }, 300)
+}
+
+function resetLoadState() {
+  loadCount.value = pageSize
+  hasMore.value = true
+}
+
 onMounted(async () => {
+  isPC.value = checkPC()
   await loadData()
+  
+  const cleanup = onResize((deviceType) => {
+    isPC.value = deviceType === 'pc'
+  })
+  
+  setupInfiniteScroll()
+  
+  onUnmounted(() => {
+    cleanup()
+    if (observer) {
+      observer.disconnect()
+    }
+  })
 })
 
 async function loadData() {
@@ -238,6 +380,11 @@ function handleSearchSubmit() {
   }
 }
 
+function handleCategorySelect(id: string) {
+  promptStore.setCategory(id)
+  resetLoadState()
+}
+
 function handleFavorite(id: string) {
   promptStore.toggleFavorite(id)
 }
@@ -248,11 +395,11 @@ function goToDetail(id: string) {
   })
 }
 
-async function handleCopy(content: string) {
+async function handleCopy(id: string, content: string) {
   await uni.setClipboardData({ data: content })
-  copyText.value = '已复制'
+  copyStates.value[id] = '已复制'
   setTimeout(() => {
-    copyText.value = '复制'
+    copyStates.value[id] = '复制'
   }, 1500)
   uni.showToast({ title: '复制成功', icon: 'success' })
 }
@@ -564,8 +711,7 @@ function goToEdit() {
 
 .card-footer {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
   gap: 12px;
 }
 
@@ -585,6 +731,7 @@ function goToEdit() {
 .card-copy {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
   padding: 6px 12px;
   border: 1.5px solid var(--seed-primary, #5DC994);
@@ -648,5 +795,86 @@ function goToEdit() {
   font-size: 28px;
   color: #fff;
   font-weight: 300;
+}
+
+.pc-load-more {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 32px;
+  padding: 20px;
+  border-top: 1px solid var(--pc-border-color, #E2E8F0);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  
+  &:hover:not(.pc-loading-more):not(.pc-load-end) {
+    background: var(--pc-bg-hover, #F8FAFC);
+  }
+  
+  &.pc-loading-more {
+    cursor: not-allowed;
+  }
+  
+  &.pc-load-end {
+    cursor: default;
+    opacity: 0.7;
+  }
+}
+
+.pc-load-more-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pc-load-more-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pc-primary-color, #5DC994);
+}
+
+.pc-load-more-count {
+  font-size: 12px;
+  color: var(--pc-text-muted, #64748B);
+}
+
+.pc-loading-dots {
+  display: flex;
+  gap: 6px;
+  margin-right: 10px;
+}
+
+.pc-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pc-primary-color, #5DC994);
+  animation: pcDotPulse 1.4s infinite ease-in-out;
+  
+  &:nth-child(1) { animation-delay: -0.32s; }
+  &:nth-child(2) { animation-delay: -0.16s; }
+  &:nth-child(3) { animation-delay: 0s; }
+}
+
+@keyframes pcDotPulse {
+  0%, 80%, 100% {
+    transform: scale(0);
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.pc-loading-text {
+  font-size: 13px;
+  color: var(--pc-text-muted, #64748B);
+}
+
+.pc-end-text {
+  font-size: 13px;
+  color: var(--pc-text-muted, #64748B);
+  font-weight: 500;
 }
 </style>

@@ -48,6 +48,27 @@
         "navigationBarTitleText": "提示词列表",
         "navigationStyle": "custom"
       }
+    },
+    {
+      "path": "pages/tag/tag",
+      "style": {
+        "navigationBarTitleText": "标签",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/about/about",
+      "style": {
+        "navigationBarTitleText": "关于",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/import/import",
+      "style": {
+        "navigationBarTitleText": "批量导入",
+        "navigationStyle": "custom"
+      }
     }
   ],
   "globalStyle": {

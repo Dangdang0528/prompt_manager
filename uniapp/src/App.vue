@@ -21,4 +21,14 @@ onHide(() => {})
 uni-scroll-view {
   width: auto !important;
 }
+
+/* PC端隐藏底部导航栏 */
+@media screen and (min-width: 768px) {
+  uni-tabbar {
+    display: none !important;
+  }
+  .uni-tabbar {
+    display: none !important;
+  }
+}
 </style>

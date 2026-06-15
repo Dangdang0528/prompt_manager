@@ -9,7 +9,7 @@ const STORAGE_KEYS = {
 
 const DEFAULT_SETTINGS: ExtensionSettings = {
   // 基础设置
-  apiUrl: 'http://prompt_api.dangdang.site',
+  apiUrl: 'https://prompt.dangdang.site',
   theme: 'light',
   hotkey: 'Ctrl+Shift+P',
 
@@ -17,6 +17,7 @@ const DEFAULT_SETTINGS: ExtensionSettings = {
   aiApiKey: '',
   aiApiUrl: '',
   aiApiProvider: 'deepseek',
+  aiApiModel: 'deepseek-chat',
 
   // 功能开关
   enableRating: true,

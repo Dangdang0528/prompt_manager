@@ -56,6 +56,7 @@ export async function getAiConfig(): Promise<ApiConfig> {
     api_key: settings.aiApiKey || '',
     api_url: settings.aiApiUrl || '',
     api_provider: settings.aiApiProvider || 'custom',
+    api_model: settings.aiApiModel || '',
   }
 }
 
@@ -73,7 +74,7 @@ export async function callAiApi(prompt: string, apiConfig: ApiConfig, model?: st
         'Authorization': `Bearer ${apiConfig.api_key}`,
       },
       body: JSON.stringify({
-        model: model || 'deepseek-chat',
+        model: apiConfig.api_model || model || 'deepseek-chat',
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.7,
       }),

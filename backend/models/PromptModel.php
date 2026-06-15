@@ -12,12 +12,14 @@ class PromptModel extends BaseModel {
     protected $table = 'prompts';
     
     /**
-     * 获取所有提示词（过滤已删除记录）
+     * 获取所有提示词（过滤已删除记录，支持分页）
      * @param string|null $categoryId 分类ID
      * @param string|null $search 搜索关键词
-     * @return array
+     * @param int $page 页码
+     * @param int $pageSize 每页数量
+     * @return array ['list' => [], 'total' => int]
      */
-    public function getAllPrompts(?string $categoryId = null, ?string $search = null): array {
+    public function getAllPrompts(?string $categoryId = null, ?string $search = null, int $page = 1, int $pageSize = 20): array {
         $where = ["is_delete = 0"];  // 默认过滤已删除记录
         $params = [];
         
@@ -32,11 +34,28 @@ class PromptModel extends BaseModel {
             $params[] = "%{$search}%";
         }
         
-        $sql = "SELECT * FROM {$this->table}";
-        $sql .= " WHERE " . implode(' AND ', $where);
-        $sql .= " ORDER BY created_at DESC";
+        // 获取总数
+        $countSql = "SELECT COUNT(*) as total FROM {$this->table} WHERE " . implode(' AND ', $where);
+        $countResult = $this->db->queryOne($countSql, $params);
+        $total = $countResult ? (int)$countResult['total'] : 0;
         
-        return $this->db->query($sql, $params);
+        // 计算偏移量
+        $offset = ($page - 1) * $pageSize;
+        
+        // 获取分页数据（关联分类表获取分类名称）
+        $sql = "SELECT p.*, c.name as category_name 
+                FROM {$this->table} p 
+                LEFT JOIN categories c ON p.category_id = c.id 
+                WHERE " . implode(' AND ', $where) . " 
+                ORDER BY p.created_at DESC 
+                LIMIT {$pageSize} OFFSET {$offset}";
+        
+        $list = $this->db->query($sql, $params);
+        
+        return [
+            'list' => $list,
+            'total' => $total
+        ];
     }
     
     /**

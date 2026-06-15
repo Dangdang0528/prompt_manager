@@ -58,6 +58,17 @@
         </div>
 
         <div class="form-group">
+          <label class="form-label">API 模型</label>
+          <input
+            v-model="aiApiModel"
+            type="text"
+            class="form-input"
+            :placeholder="modelPlaceholder"
+          />
+          <p class="form-hint">当前提供商默认模型：{{ modelPlaceholder }}</p>
+        </div>
+
+        <div class="form-group">
           <button
             class="test-btn"
             :class="{ loading: isTesting }"
@@ -184,7 +195,7 @@
             v-model="apiUrl"
             type="text"
             class="form-input"
-            placeholder="http://prompt_api.dangdang.site"
+            placeholder="https://prompt.dangdang.site"
           />
         </div>
 
@@ -269,6 +280,7 @@ const settingsStore = useSettingsStore()
 const aiApiKey = ref('')
 const aiApiUrl = ref('')
 const aiProvider = ref('deepseek')
+const aiApiModel = ref('')
 const showApiKey = ref(false)
 const isTesting = ref(false)
 const testResult = ref<TestResult | null>(null)
@@ -278,6 +290,11 @@ const providers = API_PROVIDERS
 const providerPlaceholder = computed(() => {
   const provider = providers.find(p => p.value === aiProvider.value)
   return provider?.defaultUrl || 'https://api.example.com/v1/chat/completions'
+})
+
+const modelPlaceholder = computed(() => {
+  const provider = providers.find(p => p.value === aiProvider.value)
+  return provider?.model || '请输入模型名称'
 })
 
 // 功能开关
@@ -301,6 +318,9 @@ function selectProvider(provider: typeof providers[0]) {
   if (provider.defaultUrl) {
     aiApiUrl.value = provider.defaultUrl
   }
+  if (provider.model) {
+    aiApiModel.value = provider.model
+  }
 }
 
 async function testConnection() {
@@ -317,6 +337,7 @@ async function testConnection() {
       api_key: aiApiKey.value,
       api_url: aiApiUrl.value,
       api_provider: aiProvider.value,
+      api_model: aiApiModel.value,
     })
   } catch (error) {
     testResult.value = {
@@ -351,6 +372,7 @@ async function saveSettings() {
       aiApiKey: aiApiKey.value,
       aiApiUrl: aiApiUrl.value,
       aiApiProvider: aiProvider.value,
+      aiApiModel: aiApiModel.value,
       enableRating: enableRating.value,
       enablePolish: enablePolish.value,
       apiUrl: apiUrl.value,
@@ -369,6 +391,7 @@ async function loadSettings() {
   aiApiKey.value = settings.aiApiKey
   aiApiUrl.value = settings.aiApiUrl
   aiProvider.value = settings.aiApiProvider
+  aiApiModel.value = settings.aiApiModel
   enableRating.value = settings.enableRating
   enablePolish.value = settings.enablePolish
   apiUrl.value = settings.apiUrl

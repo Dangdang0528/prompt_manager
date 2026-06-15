@@ -41,3 +41,7 @@ uniapp/node_modules/
 # Backend
 backend/.env
 backend/.htaccess
+
+graphify-out/
+extract_graph.py
+backend/backend.zip

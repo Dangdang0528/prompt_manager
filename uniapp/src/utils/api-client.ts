@@ -4,7 +4,7 @@
  */
 
 // API 基础URL
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8001'
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://prompt.dangdang.site'
 
 interface ApiResponse<T = any> {
   success: boolean
@@ -128,8 +128,15 @@ const apiClient = new ApiClient()
 // 提示词相关API
 export const promptApi = {
   // 获取所有提示词
-  getAll: (params?: { category_id?: string; search?: string; favorites?: boolean }) => {
-    return apiClient.get<any[]>('/prompts', params)
+  getAll: async (params?: { category_id?: string; search?: string; favorites?: boolean }) => {
+    const result = await apiClient.get<any>('/prompts', params)
+    // 兼容分页格式和数组格式
+    if (result && Array.isArray(result.list)) {
+      return result.list
+    } else if (Array.isArray(result)) {
+      return result
+    }
+    return []
   },
   
   // 获取单个提示词

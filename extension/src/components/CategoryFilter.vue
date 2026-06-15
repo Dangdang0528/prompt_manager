@@ -54,14 +54,18 @@ const emit = defineEmits<{
   toggleFavorites: []
 }>()
 
-const totalCount = computed(() => props.prompts.length)
+// 总数使用后端返回的 prompt_count 字段
+const totalCount = computed(() => {
+  return props.categories.reduce((sum, cat) => sum + (cat.prompt_count || 0), 0)
+})
 
 const favoritesCount = computed(() => {
   return props.prompts.filter(p => Boolean(p.is_favorite)).length
 })
 
 function getCategoryCount(categoryId: string): number {
-  return props.prompts.filter(p => p.category_id === categoryId).length
+  const category = props.categories.find(c => c.id === categoryId)
+  return category?.prompt_count || 0
 }
 
 function selectCategory(categoryId: string | null) {

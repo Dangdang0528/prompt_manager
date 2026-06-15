@@ -10,7 +10,7 @@
     "scripting"
   ],
   "host_permissions": [
-    "http://prompt_api.dangdang.site/*",
+    "https://prompt.dangdang.site/*",
     "https://api.openai.com/*",
     "https://open.bigmodel.cn/*",
     "https://api.deepseek.com/*"

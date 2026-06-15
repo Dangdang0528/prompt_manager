@@ -1,7 +1,7 @@
 import axios, { type AxiosInstance, type AxiosResponse } from 'axios'
 import type { Prompt, Category } from '@/types'
 
-const API_BASE_URL = 'http://prompt_api.dangdang.site'
+const API_BASE_URL = 'https://prompt.dangdang.site'
 
 class ApiClient {
   private axiosInstance: AxiosInstance
@@ -40,14 +40,41 @@ class ApiClient {
     await this.axiosInstance.delete(`/categories/${id}`)
   }
 
-  async getPrompts(categoryId?: string, search?: string, favorites?: boolean): Promise<Prompt[]> {
-    const params: Record<string, string> = {}
+  async getPrompts(
+    categoryId?: string,
+    search?: string,
+    favorites?: boolean,
+    page: number = 1,
+    pageSize: number = 40
+  ): Promise<{ prompts: Prompt[]; total: number }> {
+    const params: Record<string, string | number> = {
+      page,
+      pageSize
+    }
     if (categoryId) params.category_id = categoryId
     if (search) params.search = search
     if (favorites) params.favorites = '1'
 
     const response: AxiosResponse = await this.axiosInstance.get('/prompts', { params })
-    return response.data.data || response.data
+    const data = response.data.data || response.data
+    
+    // 兼容分页格式和数组格式
+    if (data && Array.isArray(data.list)) {
+      return {
+        prompts: data.list,
+        total: data.total || 0
+      }
+    } else if (Array.isArray(data)) {
+      return {
+        prompts: data,
+        total: data.length
+      }
+    }
+    
+    return {
+      prompts: [],
+      total: 0
+    }
   }
 
   async getPromptById(id: string): Promise<Prompt | null> {

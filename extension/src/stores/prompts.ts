@@ -8,10 +8,17 @@ import { useSettingsStore } from './settings'
 export const usePromptsStore = defineStore('prompts', () => {
   const prompts = ref<Prompt[]>([])
   const isLoading = ref(false)
+  const isLoadingMore = ref(false)
   const searchQuery = ref('')
   const selectedCategoryId = ref<string | null>(null)
   const showFavoritesOnly = ref(false)
   const settingsStore = useSettingsStore()
+  
+  // 分页相关状态
+  const currentPage = ref(1)
+  const pageSize = ref(40)
+  const total = ref(0)
+  const hasMore = computed(() => prompts.value.length < total.value)
 
   const filteredPrompts = computed(() => {
     let result = [...prompts.value]
@@ -40,23 +47,72 @@ export const usePromptsStore = defineStore('prompts', () => {
     })
   })
 
-  async function loadPrompts() {
+  async function loadPrompts(reset: boolean = true) {
+    if (reset) {
+      prompts.value = []
+      currentPage.value = 1
+      total.value = 0
+    }
+    
     isLoading.value = true
     try {
       if (settingsStore.settings.localMode) {
         // 本地模式：只从本地存储加载
-        prompts.value = await getStoredPrompts()
+        const storedPrompts = await getStoredPrompts()
+        prompts.value = storedPrompts
+        total.value = storedPrompts.length
       } else {
-        // 正常模式：优先从服务器加载
-        const data = await apiClient.getPrompts()
-        prompts.value = data
-        await savePrompts(data)
+        // 正常模式：从服务器加载（支持分页）
+        const data = await apiClient.getPrompts(
+          selectedCategoryId.value || undefined,
+          searchQuery.value || undefined,
+          showFavoritesOnly.value,
+          currentPage.value,
+          pageSize.value
+        )
+        
+        if (reset) {
+          prompts.value = data.prompts
+        } else {
+          prompts.value = [...prompts.value, ...data.prompts]
+        }
+        total.value = data.total
+        await savePrompts(prompts.value)
       }
     } catch (error) {
       // 出错时回退到本地存储
+      console.error('[PromptsStore] 加载提示词失败:', error)
       prompts.value = await getStoredPrompts()
+      total.value = prompts.value.length
     } finally {
       isLoading.value = false
+    }
+  }
+
+  async function loadMore() {
+    if (isLoadingMore.value || !hasMore.value) return
+    
+    isLoadingMore.value = true
+    try {
+      if (!settingsStore.settings.localMode) {
+        currentPage.value++
+        const data = await apiClient.getPrompts(
+          selectedCategoryId.value || undefined,
+          searchQuery.value || undefined,
+          showFavoritesOnly.value,
+          currentPage.value,
+          pageSize.value
+        )
+        
+        prompts.value = [...prompts.value, ...data.prompts]
+        total.value = data.total
+        await savePrompts(prompts.value)
+      }
+    } catch (error) {
+      console.error('[PromptsStore] 加载更多失败:', error)
+      currentPage.value--
+    } finally {
+      isLoadingMore.value = false
     }
   }
 
@@ -204,11 +260,14 @@ export const usePromptsStore = defineStore('prompts', () => {
   return {
     prompts,
     isLoading,
+    isLoadingMore,
     searchQuery,
     selectedCategoryId,
     showFavoritesOnly,
+    hasMore,
     filteredPrompts,
     loadPrompts,
+    loadMore,
     addPrompt,
     updatePrompt,
     deletePrompt,

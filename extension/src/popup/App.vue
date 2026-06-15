@@ -26,7 +26,7 @@
       />
     </div>
 
-    <div class="prompts-list">
+    <div class="prompts-list" ref="promptsListRef">
       <div v-if="isLoading" class="loading-state">
         <Loader2 :size="24" class="loading-icon" />
         <span>加载中...</span>
@@ -49,6 +49,10 @@
           @delete="handleDelete"
           @copy="copyPrompt"
         />
+        <div v-if="promptsStore.hasMore" class="loading-more">
+          <Loader2 :size="16" class="loading-more-icon" />
+          <span>加载更多...</span>
+        </div>
       </template>
     </div>
 
@@ -103,7 +107,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted, watch, nextTick } from 'vue'
 import { Wand, Settings, Loader2, FileText, Plus, AlertCircle } from 'lucide-vue-next'
 import type { Prompt, Category, RatingResult, PolishResult } from '@/types'
 import { usePromptsStore } from '@/stores/prompts'
@@ -132,6 +136,7 @@ const deletingPromptId = ref<string | null>(null)
 const categories = ref<Category[]>([])
 const isLoading = ref(false)
 const filteredPrompts = ref<Prompt[]>([])
+const promptsListRef = ref<HTMLDivElement | null>(null)
 
 // 功能开关
 const enableRating = ref(true)
@@ -257,6 +262,34 @@ function openOptions() {
   chrome.runtime.openOptionsPage()
 }
 
+// 懒加载 - 滚动到底部加载更多
+function handleScroll() {
+  if (!promptsListRef.value) return
+  
+  const container = promptsListRef.value
+  const scrollTop = container.scrollTop
+  const scrollHeight = container.scrollHeight
+  const clientHeight = container.clientHeight
+  
+  // 距离底部 50px 时触发加载更多
+  if (scrollHeight - scrollTop - clientHeight < 50) {
+    if (promptsStore.hasMore && !promptsStore.isLoadingMore) {
+      promptsStore.loadMore()
+    }
+  }
+}
+
+// 重新加载时重置分页
+watch([searchQuery, selectedCategoryId, showFavoritesOnly], async () => {
+  promptsStore.setSearchQuery(searchQuery.value)
+  promptsStore.setSelectedCategory(selectedCategoryId.value)
+  promptsStore.setShowFavoritesOnly(showFavoritesOnly.value)
+  // 筛选条件变化时重新加载第一页
+  nextTick(() => {
+    promptsStore.loadPrompts(true)
+  })
+})
+
 async function loadData() {
   isLoading.value = true
   try {
@@ -281,11 +314,18 @@ async function loadData() {
 onMounted(() => {
   loadData()
   
+  // 添加滚动监听实现懒加载
+  nextTick(() => {
+    if (promptsListRef.value) {
+      promptsListRef.value.addEventListener('scroll', handleScroll)
+    }
+  })
+  
   // 监听存储变化，当在其他页面（如设置页面）导入/修改数据时自动刷新
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName === 'local' && changes.prompt_manager_prompts) {
       // 提示词数据已变化，重新加载
-      promptsStore.loadPrompts()
+      promptsStore.loadPrompts(true)
     }
   })
 })
@@ -400,6 +440,21 @@ onMounted(() => {
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+}
+
+.loading-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  color: #6B7A72;
+  font-size: 13px;
+}
+
+.loading-more-icon {
+  color: #5DC994;
+  animation: spin 1s linear infinite;
 }
 
 .popup-footer {
