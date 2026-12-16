@@ -51,113 +51,44 @@ function handleSearch() {
 </script>
 
 <style lang="scss" scoped>
-.pc-search-section {
-  padding: 24px 0;
-}
-
-.search-wrapper {
-  max-width: 900px;
-  margin: 0 auto;
-}
-
+.pc-search-section { padding: 32px 0 24px; }
+.search-wrapper { max-width: 720px; margin: 0 auto; }
 .search-bar {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 16px 24px;
+  display: flex; align-items: center;
+  padding: 0 4px 0 14px;   /* 左侧留空间给图标，右侧只留 4px 给按钮圆角 */
+  height: 44px;
   background: var(--pc-bg-surface, #FFFFFF);
-  border: 2px solid var(--pc-border-color, #E2E8F0);
-  border-radius: 16px;
-  box-shadow: 0 8px 32px -8px rgba(0, 0, 0, 0.08);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  
-  &:focus-within {
-    border-color: var(--pc-primary-color, #5DC994);
-    box-shadow: 0 8px 32px -8px rgba(93, 201, 148, 0.2);
-    transform: translateY(-2px);
-  }
+  border: 1px solid var(--pc-border-color, #E5E7EB);
+  border-radius: 10px;
+  transition: border-color 0.15s ease;
+  &:focus-within { border-color: var(--pc-text-primary, #111827); }
 }
-
-.search-icon {
-  font-size: 20px;
-  color: var(--pc-primary-color, #5DC994);
-  flex-shrink: 0;
-}
-
-.search-input {
-  flex: 1;
-  border: none;
-  background: transparent;
-  font-size: 16px;
-  color: var(--pc-text-primary, #1E293B);
-  outline: none;
-}
-
-.search-input::placeholder {
-  color: var(--pc-text-muted, #94A3B8);
-  font-style: italic;
-}
-
+.search-icon { font-size: 15px; color: var(--pc-text-muted, #6B7280); flex-shrink: 0; margin-right: 8px; }
+.search-input { flex: 1; border: none; background: transparent; font-size: 14px; font-weight: 400; color: var(--pc-text-primary, #111827); min-width: 0; &::placeholder { color: var(--pc-text-light, #9CA3AF); } }
 .search-btn {
-  padding: 12px 28px;
-  background: linear-gradient(135deg, var(--pc-primary-color, #5DC994), #4BB884);
+  flex-shrink: 0;
+  margin-left: 8px;
+  height: 100%;              /* 关键：严格跟随父容器 44px */
+  box-sizing: border-box;
+  padding: 0 18px;           /* 去掉上下 padding，由 height:100% 控制 */
+  background: var(--pc-text-primary, #111827);
   border: none;
-  border-radius: 12px;
+  border-radius: 7px;
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 2px 8px rgba(93, 201, 148, 0.25);
-  
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-    transition: left 0.5s ease;
-  }
-  
-  &:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(93, 201, 148, 0.4);
-    
-    &::before {
-      left: 100%;
-    }
-  }
+  line-height: 1;            /* 重置 uni-button 默认 line-height:46px */
+  transition: background-color 0.15s ease;
+  &:hover { background: #0F172A; }
+  /* 覆盖 uni-app uni-button 内置样式 */
+  font-size: 14px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #FFFFFF !important;
+  &::after { border: none; } /* 去掉 uni-app 默认的 1px border after 伪元素 */
 }
-
-.btn-text {
-  font-size: 15px;
-  font-weight: 600;
-  color: #FFFFFF;
-}
-
-.search-stats {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 16px;
-  padding: 0 24px;
-}
-
-.stats-text {
-  font-size: 14px;
-  color: var(--pc-text-muted, #64748B);
-}
-
-.stats-count {
-  font-weight: 700;
-  color: var(--pc-primary-color, #5DC994);
-  font-size: 16px;
-}
-
-.stats-hint {
-  font-size: 13px;
-  color: var(--pc-text-muted, #94A3B8);
-}
+.btn-text { font-size: 13px; font-weight: 500; color: #FFFFFF; white-space: nowrap; }
+.search-stats { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; padding: 0 4px; }
+.stats-text { font-size: 13px; color: var(--pc-text-muted, #64748B); font-weight: 400; }
+.stats-count { font-weight: 600; color: var(--pc-text-primary, #1E293B); font-size: 13px; font-variant-numeric: tabular-nums; }
+.stats-hint { font-size: 12px; color: var(--pc-text-light, #94A3B8); }
 </style>

@@ -41,42 +41,62 @@ function handleSelect(id: string) {
 </script>
 
 <style lang="scss" scoped>
-.pc-category-nav {
-  padding: 0 0 20px;
-}
+/* ===========================================================
+   Category Nav — Linear 风格 chip
+   - 8px 方角 (不是大药丸)
+   - active = 深色中性 fill #111827 (不是分类彩色)
+   - 分类色 → 左侧 6px 圆点 marker (::before)
+   =========================================================== */
+.pc-category-nav { padding: 0 0 20px; }
 
 .category-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;   /* 与 pc.scss 4/8/12/16/24 spacing 对齐 */
 }
 
 .category-btn {
-  padding: 10px 20px;
-  border-radius: 24px;
-  border: 1.5px solid var(--pc-border-color, #E2E8F0);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px 7px 12px;   /* 左侧多留 2px 给圆点 */
+  border-radius: 8px;
+  border: 1px solid var(--pc-border-color, #E5E7EB);
   background: var(--pc-bg-surface, #FFFFFF);
   cursor: pointer;
-  transition: all 0.2s ease;
-  
-  &:hover {
-    border-color: var(--pc-primary-color, #5DC994);
-    background: rgba(93, 201, 148, 0.05);
-  }
-  
-  &.active {
-    border-color: var(--cat-color, #5DC994);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+  /* — 分类色小圆点 marker (active 时隐藏) — */
+  &::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
     background: var(--cat-color, #5DC994);
-    
-    .btn-label {
-      color: #FFFFFF;
-    }
+    flex-shrink: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  &:hover {
+    background: var(--pc-bg-hover, #F3F4F6);
+    border-color: var(--pc-border-color, #E5E7EB);
+  }
+
+  /* — Active: Linear 深色中性 fill (不是分类彩色!) — */
+  &.active {
+    background: var(--pc-text-primary, #111827);
+    border-color: var(--pc-text-primary, #111827);
+
+    .btn-label { color: #FFFFFF; }
+    &::before { opacity: 0; }   /* active 态圆点隐藏，让深色 fill 更干净 */
   }
 }
 
 .btn-label {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
-  color: var(--pc-text-primary, #1E293B);
+  color: var(--pc-text-primary, #111827);
+  letter-spacing: -0.1px;
+  transition: color 0.15s ease;
 }
 </style>

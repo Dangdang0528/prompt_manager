@@ -14,7 +14,7 @@
         <text class="nav-back" @tap="goBack">←</text>
         <text class="nav-title">{{ isEditMode ? '编辑提示词' : '提示词详情' }}</text>
         <view class="nav-right">
-          <text v-if="!isEditMode" class="nav-delete" @tap="showDeleteConfirm = true">删除</text>
+          <text v-if="false && !isEditMode" class="nav-delete" @tap="showDeleteConfirm = true">删除</text>
           <text class="nav-action" @tap="toggleEditMode">
             {{ isEditMode ? '取消' : '编辑' }}
           </text>

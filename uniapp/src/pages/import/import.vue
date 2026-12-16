@@ -675,7 +675,6 @@ function goBack() {
   box-sizing: border-box;
   
   &:focus {
-    outline: none;
     border-color: var(--pc-primary-color, #5DC994);
   }
 }
@@ -691,7 +690,6 @@ function goBack() {
   cursor: pointer;
   
   &:focus {
-    outline: none;
     border-color: var(--pc-primary-color, #5DC994);
   }
 }
@@ -710,7 +708,6 @@ function goBack() {
   font-family: inherit;
   
   &:focus {
-    outline: none;
     border-color: var(--pc-primary-color, #5DC994);
   }
 }
@@ -742,7 +739,7 @@ function goBack() {
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.25s;
+  transition: transform 0.25s, background-color 0.25s, box-shadow 0.25s;
   box-shadow: 0 2px 8px rgba(93, 201, 148, 0.25);
   
   &:hover:not(:disabled) {
@@ -769,7 +766,7 @@ function goBack() {
   font-weight: 500;
   color: var(--pc-text-primary, #1E293B);
   cursor: pointer;
-  transition: all 0.25s;
+  transition: transform 0.25s, background-color 0.25s, box-shadow 0.25s;
   
   &:hover {
     background: var(--pc-bg-hover, #F1F5F9);

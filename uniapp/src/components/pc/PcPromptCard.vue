@@ -1,48 +1,49 @@
 <template>
-  <div 
+  <article
     class="pc-prompt-card"
     :style="{ '--card-accent': accentColor }"
+    :aria-label="`提示词：${prompt.title}`"
     @click="handleClick"
   >
     <div class="card-header">
       <div 
         class="cat-icon" 
+        role="img"
+        :aria-label="`分类：${categoryName}`"
         :style="{ 
           background: colorMix(accentColor, 15),
           '--icon-color': accentColor 
         }"
       >
-        <text class="icon-text">{{ categoryIcon }}</text>
+        <text class="icon-text" aria-hidden="true">{{ categoryIcon }}</text>
       </div>
       <div class="header-content">
         <text class="card-title">{{ prompt.title }}</text>
         <div class="card-meta">
           <text class="meta-tag" :style="{ color: accentColor }">{{ categoryName }}</text>
-          <text class="meta-dot">·</text>
+          <text class="meta-dot" aria-hidden="true">·</text>
           <text class="meta-time">{{ formatTime(prompt.updated_at) }}</text>
         </div>
       </div>
       <button 
         class="favorite-btn" 
         :class="{ active: prompt.is_favorite }"
+        :aria-label="prompt.is_favorite ? '取消收藏' : '收藏'"
+        :aria-pressed="prompt.is_favorite"
         @click.stop="handleFavorite"
       >
-        <text class="favorite-icon">{{ prompt.is_favorite ? '⭐' : '☆' }}</text>
+        <text class="favorite-icon" aria-hidden="true">{{ prompt.is_favorite ? '⭐' : '☆' }}</text>
       </button>
     </div>
     
     <text class="card-content">{{ prompt.content }}</text>
     
     <div class="card-footer">
-      <div class="card-tags">
+      <div class="card-tags" aria-label="标签">
         <span 
           v-for="(tag, index) in prompt.tags.slice(0, 3)" 
           :key="index"
           class="tag-item"
-          :style="{ 
-            background: colorMix(accentColor, 10),
-            color: colorMix(accentColor, 70)
-          }"
         >
           {{ tag }}
         </span>
@@ -50,12 +51,16 @@
           +{{ prompt.tags.length - 3 }}
         </span>
       </div>
-      <button class="copy-btn" @click.stop="handleCopy">
-        <text class="copy-icon">📋</text>
+      <button 
+        class="copy-btn" 
+        :aria-label="copyText === '已复制' ? '已复制' : '复制提示词内容'"
+        @click.stop="handleCopy"
+      >
+        <text class="copy-icon" aria-hidden="true">📋</text>
         <text class="copy-text">{{ copyText }}</text>
       </button>
     </div>
-  </div>
+  </article>
 </template>
 
 <script setup lang="ts">
@@ -144,244 +149,158 @@ async function handleCopy() {
 </script>
 
 <style lang="scss" scoped>
+/* — Prompt Card: Linear-style — 轻边框、hover 只提亮、无阴影 */
 .pc-prompt-card {
   background: var(--pc-bg-surface, #FFFFFF);
-  border-radius: 16px;
-  padding: 24px;
-  border: 1.5px solid var(--pc-border-color, #E2E8F0);
+  border-radius: 8px;
+  padding: 20px;
+  border: 1px solid var(--pc-border-color, #E2E8F0);
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
-  
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+
+  &:hover {
+    border-color: var(--pc-border-light, #E5E7EB);
+    background: #FAFBFC;
+    transform: translateY(-1px);   /* B方案: 1px 极轻微上移，hover 反馈更明确 */
+  }
+
+  /* 顶部 accent bar — 3px 纯色 */
   &::before {
     content: '';
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 4px;
-    background: linear-gradient(90deg, var(--card-accent, #5DC994), var(--card-accent, #5DC994) 50%, rgba(93, 201, 148, 0.5));
-  }
-  
-  &::after {
-    content: '';
-    position: absolute;
-    top: -50%;
-    right: -50%;
-    width: 100%;
-    height: 100%;
-    background: radial-gradient(circle, rgba(93, 201, 148, 0.08) 0%, transparent 70%);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-  }
-  
-  &:hover {
-    transform: translateY(-4px) scale(1.01);
-    box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.14);
-    border-color: var(--card-accent, #5DC994);
-    
-    &::after {
-      opacity: 1;
-    }
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--card-accent, #5DC994);
+    opacity: 0.5;
   }
 }
 
 .card-header {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
-  margin-bottom: 18px;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 
 .cat-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: transform 0.2s ease;
+  font-size: 18px;
 }
 
-.pc-prompt-card:hover .cat-icon {
-  transform: scale(1.1);
-}
+.icon-text { font-size: 18px; }
 
-.icon-text {
-  font-size: 22px;
-}
-
-.header-content {
-  flex: 1;
-  min-width: 0;
-}
+.header-content { flex: 1; min-width: 0; }
 
 .card-title {
-  font-size: 17px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--pc-text-primary, #1E293B);
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  letter-spacing: -0.2px;
+  letter-spacing: -0.1px;
 }
 
 .card-meta {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 8px;
+  gap: 6px;
+  margin-top: 4px;
 }
 
-.meta-tag {
-  font-size: 12px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: rgba(93, 201, 148, 0.08);
-}
-
-.meta-dot {
-  font-size: 12px;
-  color: var(--pc-text-muted, #94A3B8);
-}
-
-.meta-time {
-  font-size: 12px;
-  color: var(--pc-text-muted, #94A3B8);
-}
+.meta-tag { font-size: 11px; font-weight: 500; color: var(--card-accent, #5DC994); }
+.meta-dot, .meta-time { font-size: 11px; color: var(--pc-text-light, #94A3B8); }
 
 .favorite-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
   border: none;
   background: transparent;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  
-  &:hover {
-    background: var(--pc-bg-hover, #F1F5F9);
-    transform: scale(1.1);
-  }
-  
-  &.active {
-    background: rgba(251, 191, 36, 0.15);
-    animation: pulse 0.4s ease;
-    
-    .favorite-icon {
-      filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.5));
-    }
-  }
+  font-size: 15px;
+  transition: background-color 0.15s ease;
+
+  &:hover { background: var(--pc-bg-hover, #F1F5F9); }
+  &.active { color: #FBBF24; }
 }
 
-@keyframes pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.2); }
-}
-
-.favorite-icon {
-  font-size: 20px;
-}
+.favorite-icon { font-size: 15px; }
 
 .card-content {
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 400;
   color: var(--pc-text-muted, #64748B);
-  line-height: 1.7;
+  line-height: 1.65;
   display: -webkit-box;
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  margin-bottom: 18px;
-  padding: 14px;
-  background: var(--pc-bg-hover, #F8FAFC);
-  border-radius: 10px;
-  border-left: 3px solid var(--card-accent, #5DC994);
+  margin-bottom: 14px;
 }
 
 .card-footer {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding-top: 14px;
+  gap: 10px;
+  padding-top: 12px;
   border-top: 1px solid var(--pc-border-color, #E2E8F0);
 }
 
-.card-tags {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
+.card-tags { display: flex; gap: 4px; flex-wrap: wrap; }
 
 .tag-item {
-  padding: 5px 12px;
-  border-radius: 14px;
-  font-size: 12px;
-  font-weight: 500;
-  transition: all 0.2s ease;
-  
-  &:hover {
-    transform: translateY(-1px);
-  }
-}
-
-.tag-more {
-  padding: 5px 12px;
-  border-radius: 14px;
-  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
   font-weight: 500;
   background: var(--pc-bg-hover, #F1F5F9);
   color: var(--pc-text-muted, #64748B);
+}
+
+.tag-more {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  background: transparent;
+  color: var(--pc-text-light, #94A3B8);
 }
 
 .copy-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border: 1.5px solid var(--pc-primary-color, #5DC994);
-  border-radius: 10px;
+  gap: 4px;
+  padding: 6px 12px;
+  border: 1px solid var(--pc-border-color, #E2E8F0);
+  border-radius: 6px;
   background: transparent;
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  overflow: hidden;
-  
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(93, 201, 148, 0.1), transparent);
-    transition: left 0.4s ease;
-  }
-  
-  &:hover {
-    background: rgba(93, 201, 148, 0.1);
-    transform: translateY(-1px);
-    
-    &::before {
-      left: 100%;
-    }
-  }
-}
-
-.copy-icon {
-  font-size: 15px;
-}
-
-.copy-text {
   font-size: 12px;
-  font-weight: 600;
-  color: var(--pc-primary-color, #5DC994);
+  font-weight: 500;
+  color: var(--pc-text-muted, #64748B);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background: var(--pc-bg-hover, #F1F5F9);
+    border-color: var(--pc-text-primary, #1E293B);
+    color: var(--pc-text-primary, #1E293B);
+  }
 }
+
+.copy-icon { font-size: 12px; }
+.copy-text { font-size: 12px; }
 </style>

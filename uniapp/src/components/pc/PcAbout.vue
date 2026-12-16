@@ -116,11 +116,13 @@ onMounted(async () => {
 
 async function loadStats() {
   try {
+    // — promptApi.getAll 现在会拿全量 (api-client 里加了 pageSize=9999) —
     const prompts = await promptApi.getAll()
     stats.value.prompts = prompts.length
     
-    const categories = await categoryStore.getAll()
-    stats.value.categories = categories.length
+    // — categoryStore 没有 getAll()，正确调用方式：先 load，再读 categories.value —
+    await categoryStore.loadCategories()
+    stats.value.categories = categoryStore.categories.length
     
     const tagSet = new Set<string>()
     prompts.forEach((prompt: any) => {
@@ -251,7 +253,7 @@ async function loadStats() {
   border: 1.5px solid var(--pc-border-color, #E2E8F0);
   padding: 28px;
   text-align: center;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
   &:hover {
     transform: translateY(-4px);

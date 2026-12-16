@@ -47,7 +47,7 @@
           <button class="action-btn edit" @click="editCategory(cat)">
             <text>✏️ 编辑</text>
           </button>
-          <button class="action-btn delete" @click="deleteCategoryAction(cat.id)">
+          <button v-if="false" class="action-btn delete" @click="deleteCategoryAction(cat.id)">
             <text>🗑️ 删除</text>
           </button>
           <button class="action-btn view" @click="goToCategoryList(cat)">
@@ -300,7 +300,7 @@ async function saveCategory() {
   border: none;
   border-radius: 12px;
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 2px 8px rgba(93, 201, 148, 0.25);
 
   &:hover {
@@ -331,7 +331,7 @@ async function saveCategory() {
   border-radius: 16px;
   border: 1.5px solid var(--pc-border-color, #E2E8F0);
   padding: 24px;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
   &:hover {
     transform: translateY(-4px);
@@ -382,7 +382,7 @@ async function saveCategory() {
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 
   &.edit {
     background: rgba(93, 201, 148, 0.1);
@@ -440,7 +440,7 @@ async function saveCategory() {
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 
   &:hover {
     transform: translateY(-2px);
@@ -495,7 +495,7 @@ async function saveCategory() {
   color: var(--pc-text-muted, #94A3B8);
   cursor: pointer;
   border-radius: 8px;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 
   &:hover {
     background: var(--pc-bg-hover, #F1F5F9);
@@ -529,7 +529,6 @@ async function saveCategory() {
   box-sizing: border-box;
 
   &:focus {
-    outline: none;
     border-color: var(--pc-primary-color, #5DC994);
   }
 }
@@ -545,7 +544,7 @@ async function saveCategory() {
   height: 44px;
   border-radius: 50%;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 
   &:hover {
     transform: scale(1.1);
@@ -571,7 +570,7 @@ async function saveCategory() {
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
   border: none;
 }
 

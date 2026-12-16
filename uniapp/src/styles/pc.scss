@@ -1,136 +1,164 @@
+/* ===========================================================
+   Prompt Manager — Design Tokens (Linear + Notion Pre-AI)
+   Spacing: 4 / 8 / 12 / 16 / 24 (Linear 四档)
+   =========================================================== */
+
 :root {
-  --pc-bg-primary: #F8FAFC;
-  --pc-bg-surface: #FFFFFF;
-  --pc-bg-hover: #F1F5F9;
-  --pc-bg-active: #E2E8F0;
-  --pc-text-primary: #1E293B;
-  --pc-text-muted: #64748B;
-  --pc-text-light: #94A3B8;
-  --pc-border-color: #E2E8F0;
-  --pc-border-light: #F1F5F9;
-  --pc-primary-color: #5DC994;
-  --pc-primary-light: rgba(93, 201, 148, 0.1);
-  --pc-primary-hover: #4BB884;
-  --pc-secondary-color: #6366F1;
+  /* — Linear: Ground / Surface — */
+  --pc-bg-ground:  #F3F4F6;   /* 页面底色 — Linear warm 灰 (A方案: 加深让卡片对比更明显) */
+  --pc-bg-primary: #F3F4F6;
+  --pc-bg-surface: #FFFFFF;   /* 卡片表面 */
+  --pc-bg-raised:  #F3F4F6;   /* raised surface (用于 hover / sidebar header) */
+  --pc-bg-hover:   #F3F4F6;
+  --pc-bg-active:  #E5E7EB;
+  --pc-bg-code:    #F7F6F3;   /* Notion 风格 cream 代码块底 */
+
+  /* — Linear: Hairline borders — */
+  --pc-border-hairline: #E5E7EB;  /* 1px divider everywhere */
+  --pc-border-color:    #E5E7EB;
+  --pc-border-subtle:   #F3F4F6;  /* hover border / card accent bar */
+  --pc-border-light:    #F3F4F6;
+
+  /* — Notion: Ink / Text hierarchy — */
+  --pc-ink:          #37352F;   /* Notion 的 warm not-quite-black */
+  --pc-text-primary: #111827;   /* Linear 的 near-black */
+  --pc-text-muted:   #6B7280;   /* 次级 */
+  --pc-text-light:   #9CA3AF;   /* tertiary */
+  --pc-text-faint:   #D1D5DB;   /* placeholder */
+
+  /* — Notion: Soft palette (可用于 code block tint 等) — */
+  --pc-mint:  #E4F4F1;
+  --pc-peach: #FFEDD5;
+  --pc-rose:  #FCE7F3;
+  --pc-sand:  #FEF3C7;
+
+  /* — Accent: 项目 green (< 5% pixels) — */
+  --pc-primary-color:   #5DC994;
+  --pc-primary-hover:   #4BB884;
+  --pc-primary-muted:   rgba(93, 201, 148, 0.08);
+  --pc-primary:         #5DC994;
+
+  --pc-danger-color:  #EF4444;
   --pc-warning-color: #FBBF24;
-  --pc-danger-color: #EF4444;
-  --pc-shadow-sm: 0 2px 8px -2px rgba(0, 0, 0, 0.04);
-  --pc-shadow-md: 0 4px 16px -4px rgba(0, 0, 0, 0.06);
-  --pc-shadow-lg: 0 8px 32px -8px rgba(0, 0, 0, 0.08);
-  --pc-shadow-xl: 0 16px 48px -12px rgba(0, 0, 0, 0.12);
-  --pc-radius-sm: 8px;
-  --pc-radius-md: 12px;
-  --pc-radius-lg: 16px;
-  --pc-radius-xl: 24px;
-  --pc-radius-full: 9999px;
+
+  /* — Linear: Radius (modest, precise) — */
+  --pc-radius-xs: 3px;
+  --pc-radius-sm: 4px;   /* 小 UI: chip, button */
+  --pc-radius-md: 6px;   /* 按钮, 输入框 */
+  --pc-radius-lg: 8px;   /* 卡片 */
+  --pc-radius-xl: 12px;  /* 大面板 (never above 16!) */
+
+  /* — Shadow: barely there — */
+  --pc-shadow-raised: 0 1px 2px rgba(0,0,0,0.06);
+  --pc-shadow-card:    0 2px 8px rgba(15,15,15,0.04);  /* Notion felt-not-seen */
+
+  /* — Easing & duration — */
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);  /* Linear signature quint */
+  --ease-soft:   cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-hover:   150ms;
+  --dur-layout:  300ms;
 }
 
+/* ===========================================================
+   Dark theme — Linear warm dark
+   =========================================================== */
 .pc-dark {
-  --pc-bg-primary: #0F172A;
-  --pc-bg-surface: #1E293B;
-  --pc-bg-hover: #334155;
-  --pc-bg-active: #475569;
-  --pc-text-primary: #F1F5F9;
-  --pc-text-muted: #94A3B8;
-  --pc-text-light: #64748B;
-  --pc-border-color: #334155;
-  --pc-border-light: #475569;
-  --pc-primary-color: #5DC994;
-  --pc-primary-light: rgba(93, 201, 148, 0.1);
-  --pc-primary-hover: #4BB884;
-  --pc-secondary-color: #818CF8;
-  --pc-warning-color: #FBBF24;
-  --pc-danger-color: #F87171;
-  --pc-shadow-sm: 0 2px 8px -2px rgba(0, 0, 0, 0.15);
-  --pc-shadow-md: 0 4px 16px -4px rgba(0, 0, 0, 0.2);
-  --pc-shadow-lg: 0 8px 32px -8px rgba(0, 0, 0, 0.25);
-  --pc-shadow-xl: 0 16px 48px -12px rgba(0, 0, 0, 0.3);
+  --pc-bg-ground:  #08090A;   /* Linear 的 near-black warm */
+  --pc-bg-primary: #08090A;
+  --pc-bg-surface: #13161B;
+  --pc-bg-raised:  #1E1F25;
+  --pc-bg-hover:   #1C1F26;
+  --pc-bg-active:  #272B33;
+  --pc-bg-code:    #1E1F25;
+
+  --pc-border-hairline: #272B33;
+  --pc-border-color:    #272B33;
+  --pc-border-subtle:   #1C1F26;
+  --pc-border-light:    #1C1F26;
+
+  --pc-ink:          #E5E7EB;
+  --pc-text-primary: #F3F4F6;
+  --pc-text-muted:   #9CA3AF;
+  --pc-text-light:   #6B7280;
+  --pc-text-faint:   #4B5563;
+
+  --pc-mint:  rgba(93,201,148,0.15);
+  --pc-peach: rgba(255,237,213,0.12);
+  --pc-rose:  rgba(252,231,243,0.12);
+  --pc-sand:  rgba(254,243,199,0.12);
 }
 
-.pc-container {
-  min-height: 100vh;
-  background: var(--pc-bg-primary);
-  transition: background 0.3s ease;
-}
+/* ===========================================================
+   Layout helpers (复用 Linear 风格 4/8/12/16/24 spacing)
+   =========================================================== */
+.pc-container { min-height: 100vh; background: var(--pc-bg-ground); }
 
 .pc-main-content {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 96px 24px 48px;
+  padding: 72px 24px 48px;  /* Linear 的紧 padding */
 }
 
 .pc-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  gap: 16px;
 }
 
-@media screen and (min-width: 1440px) {
-  .pc-grid {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 24px;
-  }
+@media (min-width: 1280px) {
+  .pc-grid { gap: 16px; }
+}
+@media (min-width: 1440px) {
+  .pc-grid { grid-template-columns: repeat(4, 1fr); gap: 20px; }
+}
+@media (min-width: 1920px) {
+  .pc-grid { grid-template-columns: repeat(5, 1fr); gap: 24px; }
 }
 
-@media screen and (min-width: 1920px) {
-  .pc-grid {
-    grid-template-columns: repeat(5, 1fr);
-    gap: 28px;
-  }
+/* — Loading spinner — */
+.pc-loading {
+  display: flex;
+  justify-content: center;
+  padding: 60px;
 }
+.pc-loading-spinner {
+  width: 28px; height: 28px;
+  border: 2px solid var(--pc-border-color);
+  border-top-color: var(--pc-text-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
 
+/* — Empty state — */
 .pc-empty-state {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 80px 20px;
+  text-align: center;
 }
-
 .pc-empty-icon {
-  font-size: 80px;
-  margin-bottom: 20px;
+  font-size: 36px;
+  margin-bottom: 16px;
+  opacity: 0.4;
 }
-
 .pc-empty-text {
-  font-size: 18px;
+  font-size: 14px;
   color: var(--pc-text-muted);
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
-
 .pc-empty-btn {
-  padding: 14px 40px;
-  background: linear-gradient(135deg, var(--pc-primary-color), #3dba74);
+  padding: 7px 18px;
+  background: var(--pc-text-primary);
   color: #FFFFFF;
-  border-radius: 12px;
-  font-size: 15px;
-  font-weight: 600;
+  border-radius: var(--pc-radius-md);
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
   border: none;
-  transition: all 0.2s ease;
-  
-  &:hover {
-    box-shadow: 0 8px 24px -4px rgba(93, 201, 148, 0.35);
-  }
-}
+  transition: background-color var(--dur-hover) var(--ease-snappy);
 
-.pc-loading {
-  display: flex;
-  justify-content: center;
-  padding: 60px;
-}
-
-.pc-loading-spinner {
-  width: 48px;
-  height: 48px;
-  border: 3px solid var(--pc-border-color);
-  border-top-color: var(--pc-primary-color);
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+  &:hover { background: #374151; }
 }

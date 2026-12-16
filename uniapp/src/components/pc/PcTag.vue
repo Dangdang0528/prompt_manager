@@ -233,7 +233,7 @@ function goToTagList(tagName: string) {
   border: 1.5px solid var(--pc-border-color, #E2E8F0);
   border-radius: 10px;
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 
   &:hover {
     border-color: var(--pc-primary-color, #5DC994);
@@ -275,7 +275,7 @@ function goToTagList(tagName: string) {
   border-radius: 14px;
   border: 1.5px solid var(--pc-border-color, #E2E8F0);
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 
   &:hover {
     transform: translateX(4px);
@@ -367,7 +367,7 @@ function goToTagList(tagName: string) {
   border: 1px solid rgba(93, 201, 148, 0.2);
   border-radius: 24px;
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   color: var(--pc-text-primary, #1E293B);
 
   &:hover {

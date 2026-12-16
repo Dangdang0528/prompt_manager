@@ -26,7 +26,7 @@
 
         <view class="list-header">
           <text class="list-title">所有分类</text>
-          <text class="list-hint">点击编辑或删除</text>
+          <text class="list-hint">点击编辑或查看</text>
         </view>
 
         <view class="category-list">
@@ -45,7 +45,7 @@
               <view class="cat-action" @click.stop="editCategory(cat)">
                 <text class="action-icon">✏️</text>
               </view>
-              <view class="cat-action" @click.stop="deleteCategoryAction(cat.id)">
+              <view v-if="false" class="cat-action" @click.stop="deleteCategoryAction(cat.id)">
                 <text class="action-icon">🗑️</text>
               </view>
               <text class="cat-arrow">›</text>

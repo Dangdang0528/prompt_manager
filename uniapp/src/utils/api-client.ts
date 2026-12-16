@@ -127,16 +127,38 @@ const apiClient = new ApiClient()
 
 // 提示词相关API
 export const promptApi = {
-  // 获取所有提示词
-  getAll: async (params?: { category_id?: string; search?: string; favorites?: boolean }) => {
-    const result = await apiClient.get<any>('/prompts', params)
-    // 兼容分页格式和数组格式
-    if (result && Array.isArray(result.list)) {
-      return result.list
-    } else if (Array.isArray(result)) {
-      return result
+  // 获取所有提示词（自动分页，拿全量）
+  getAll: async (params?: { category_id?: string; search?: string; favorites?: boolean; pageSize?: number }) => {
+    const pageSize = 100   // 后端硬上限 100，不能更大
+    const mergedParams = { pageSize, ...(params || {}) }
+
+    // — 循环分页，拿全量 —
+    let allList: any[] = []
+    let page = 1
+    let total = 0
+
+    while (true) {
+      const pageResult = await apiClient.get<any>('/prompts', { ...mergedParams, page })
+      if (pageResult && Array.isArray(pageResult.list)) {
+        allList = allList.concat(pageResult.list)
+        total = pageResult.total || 0
+      } else if (Array.isArray(pageResult)) {
+        // 如果后端直接返回数组（不分页）
+        return pageResult
+      } else {
+        break
+      }
+
+      // 已经拿完了？
+      if (allList.length >= total || pageResult.list.length < pageSize) break
+      page++
+
+      // 安全限制：最多 20 页，防止死循环
+      if (page > 20) break
     }
-    return []
+
+    console.log(`📦 promptApi.getAll 拿全量: ${allList.length}/${total}`)
+    return allList
   },
   
   // 获取单个提示词

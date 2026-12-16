@@ -148,8 +148,9 @@ async function loadStats() {
     const prompts = await promptApi.getAll()
     stats.value.prompts = prompts.length
     
-    const categories = await categoryStore.getAll()
-    stats.value.categories = categories.length
+    // — categoryStore 没有 getAll()，正确调用方式：先 load，再读 categories —
+    await categoryStore.loadCategories()
+    stats.value.categories = categoryStore.categories.length
     
     const tagSet = new Set<string>()
     prompts.forEach((prompt: any) => {

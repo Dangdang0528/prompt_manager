@@ -1,29 +1,76 @@
 @import './variables.scss';
 @import './pc.scss';
 
+/* ===========================================================
+   Global base — 统一字体栈, Notion + Linear 融合
+   =========================================================== */
 page {
-  background-color: $seed-bg;
-  color: $seed-fg;
-  font-family: $font-body;
-  font-size: $fs-body;
-  line-height: 1.5;
+  background-color: var(--seed-bg, #F3F4F6);
+  color: var(--seed-fg, #111827);
+  /* Linear 字栈: Inter Tight (display) + Inter (body) — iOS 自动 PingFang SC */
+  font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
+
+  /* Touch & interaction */
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
-view, text {
-  box-sizing: border-box;
-}
+view, text { box-sizing: border-box; }
 
 .page-container {
   min-height: 100vh;
-  background-color: $seed-bg;
+  background: var(--seed-bg, #F3F4F6);
+}
+.page-content { padding-bottom: calc(env(safe-area-inset-bottom) + 60px); }
+
+/* — Global code font — */
+text.mono, code, pre {
+  font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
 }
 
-.page-content {
-  padding-bottom: calc(env(safe-area-inset-bottom) + 60px);
+/* ===========================================================
+   Focus States — 尊重 prefers-reduced-motion
+   =========================================================== */
+button, input, textarea, select, [contenteditable="true"] {
+  &:focus-visible {
+    outline: 2px solid var(--seed-primary, #5DC994);
+    outline-offset: 2px;
+    border-radius: var(--pc-radius-md);
+  }
+}
+a {
+  &:focus-visible {
+    outline: 2px solid var(--seed-primary, #5DC994);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 }
 
+/* scroll margin 补偿 sticky header */
+[id^="section-"], [id="main-content"] { scroll-margin-top: 88px; }
+
+/* ===========================================================
+   Reduced Motion
+   =========================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ===========================================================
+   Theme tokens
+   =========================================================== */
 .theme-dark {
   --seed-bg: #{$dark-bg};
   --seed-fg: #{$dark-fg};
@@ -39,26 +86,20 @@ view, text {
   --seed-muted: #{$lavender-muted};
   --seed-border: #{$lavender-border};
   --seed-primary: #{$lavender-primary};
-  --cat-writing: #{$lavender-primary};
 }
 
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.3s ease;
+/* ===========================================================
+   Page transitions (显式属性 only)
+   =========================================================== */
+.fade-enter-active, .fade-leave-active {
+  transition: opacity 0.2s var(--ease-snappy, ease-out);
 }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
 
-.fade-enter-from,
-.fade-leave-to {
+.slide-up-enter-active, .slide-up-leave-active {
+  transition: opacity 0.25s ease, transform 0.25s var(--ease-snappy, ease-out);
+}
+.slide-up-enter-from, .slide-up-leave-to {
   opacity: 0;
-}
-
-.slide-up-enter-active,
-.slide-up-leave-active {
-  transition: all 0.3s ease;
-}
-
-.slide-up-enter-from,
-.slide-up-leave-to {
-  opacity: 0;
-  transform: translateY(20px);
+  transform: translateY(12px);
 }
